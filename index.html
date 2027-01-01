@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="stage.css">
   <link rel="stylesheet" href="finish.css">
-  <script src="app.js" type="module"></script>
+  <script src="app.js?v=17" type="module"></script>
 </head>
 <body>
 <div id="atmosphere" aria-hidden="true"><div id="silk"></div><svg class="soundField" viewBox="0 0 1440 750" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lightInk" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="var(--mint)"/><stop offset=".54" stop-color="var(--foil)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs><g stroke="url(#lightInk)" fill="none" stroke-width=".67" id="overtone"></g></svg><div id="floaters"></div></div>
@@ -100,6 +100,7 @@
     </div>
     <div id="lookup" class="lookup" hidden>
       <span id="statusText" role="status"></span>
+      <button id="openLyrics" hidden aria-haspopup="dialog">開啟預存歌詞</button>
       <a id="recordLink" target="_blank" rel="noopener" title="查看歌詞來源" hidden>來源</a>
       <button id="langSwitch" hidden>原文</button>
       <button id="runAuto" hidden>重試</button>
@@ -252,7 +253,7 @@
     <p>按「唱 K」可切換逐字填色和整句亮起。有逐詞時間碼時，英文會按對應詞語填色，中文則按原唱節奏分配。只有逐句時間或字詞數量不吻合時，按該句的時間和字寬推算。暫停、拖動或改變速度，顏色會跟着播放位置更新。</p>
     <section id="localPlayback" hidden>
       <h3>播放與分享</h3>
-      <p id="accessHelp">一般連結只開啟播放器和歌單。若獲邀查看歌詞，請用完整連結進入。任何取得完整連結的人都可讀取、複製或轉發整個預存歌庫。重新整理後請用原連結再次開啟。</p>
+      <p id="accessHelp">一般連結只開啟播放器和歌單。可直接用完整連結進入，或按「開啟預存歌詞」貼上連結或選取連結文字檔。任何取得完整連結的人都可讀取、複製或轉發整個預存歌庫。重新整理後請用原連結再次開啟。</p>
       <p id="compareHelp" hidden>本機對照會用同一首歌，比較 localhost 和 127.0.0.1 兩種網址。請依次測試，暫停目前的播放後再開始。兩個網址的收藏和微調各自儲存。</p>
       <label class="preference"><input type="checkbox" id="standardPlayer"> 使用標準 YouTube 播放器</label>
       <p>預設使用加強私隱模式。標準模式會連到 youtube.com，可能使用 Cookie 和個人化功能。更改設定會重新載入影片。</p>
@@ -297,6 +298,18 @@
   <form id="lineForm"><p id="lineWords"></p><label>開始時間（分:秒 或秒數）<input id="lineTime" required maxlength="15" placeholder="01:12.50"></label>
   <div id="lineError" role="alert" class="error" hidden></div>
   <div class="dialogfoot"><button type="button" class="outline" id="now">目前時間</button><button class="primary">套用</button></div></form>
+</dialog>
+<dialog id="unlockPanel" class="mini" aria-labelledby="unlockTitle">
+  <div class="dialoghead"><h2 id="unlockTitle">開啟預存歌詞</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>
+  <p>貼上完整分享連結，或選取收到的連結文字檔。開啟後會保留目前歌曲及播放位置，轉歌時亦可看歌詞。</p>
+  <form id="unlockForm" autocomplete="off">
+    <label>聽墨分享連結<input id="unlockLink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="連結須包括 #k= 及後面的內容" maxlength="2500" autofocus></label>
+    <p>或選取連結檔案（只在此裝置讀取）</p>
+    <input type="file" accept=".txt,text/plain" id="linkFile" aria-label="選取連結文字檔">
+    <p id="linkError" role="alert" class="error" hidden></p>
+    <div class="dialogfoot"><button type="submit" class="primary">載入歌庫</button></div>
+  </form>
+  <p>一般網址只提供播放器和歌單。請妥善保存原連結，重新整理後需再次開啟。</p>
 </dialog>
 <dialog id="sharePanel" class="mini" aria-labelledby="shareTitle">
   <div class="dialoghead"><h2 id="shareTitle">分享這首歌</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>

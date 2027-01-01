@@ -1,4 +1,4 @@
-import {access,local as localMode,shareURL} from './access.js'
+import {access,local as localMode,shareURL} from './access.js?v=17'
 import {active as comparing,standard as testStandard,report,setupCheck,comparisonURL} from './compare.js'
 import {clamp,clock,toMs,videoFrom,activeAt,lastStart,parseLyrics,encodeLrc,encodeCaptions,validMark,replaceLines,freshSong,demoId,guideId,mvId,lilac,timingPreview} from './core.js'
 import {drawIcons,icon} from './icons.js'
@@ -143,7 +143,7 @@ async function preferCached(){
   }
   if((signal.aborted&&!expired)||song!==initial||draft||$('editor').open||job)return
   if(song.rows.length&&!song.auto?.interrupted)showSaved()
-  else if(access.mode==='public'&&(inConcert()||prefs.autoSearch===false))setLookup('開啟完整分享連結即可查看預存歌詞。')
+  else if(access.mode==='public'&&(inConcert()||prefs.autoSearch===false))setLookup('一般版 · 歌詞未開啟')
   else if(inConcert())setLookup('未能讀取現場合輯，請重新載入頁面或匯入歌詞。')
   else if(prefs.autoSearch!==false)autoLyrics()
   else setLookup('可搜尋中文歌詞或匯入你的版本。','自動搜尋')
@@ -776,7 +776,7 @@ function renderLyrics(){
   $('calibration').hidden=false
   $('lyricsTitle').textContent='同步歌詞'
   $('emptyTitle').textContent=preset?'套用中文譯詞':'同步中文歌詞'
-  $('emptyDesc').textContent=access.mode==='public'?'用完整分享連結看預存歌詞，或匯入自己的字幕。':preset?'這是演唱時間預覽。取得歌詞後會在這裡逐句顯示。':'可手動搜尋其他版本，或匯入 LRC、SRT、VTT 字幕檔。'
+  $('emptyDesc').textContent=access.mode==='public'?'有分享連結？按「開啟預存歌詞」即可載入整個歌庫。':preset?'這是演唱時間預覽。取得歌詞後會在這裡逐句顯示。':'可手動搜尋其他版本，或匯入 LRC、SRT、VTT 字幕檔。'
   $('import').innerHTML='<i>'+icon(preset?'translate':'upload')+'</i>'+(preset?'貼上譯詞':'匯入歌詞')
   $('edit').innerHTML='<i>'+icon('edit')+'</i>'+(empty?'編輯資料':'編輯歌詞')
   $('export').disabled=empty
@@ -1298,6 +1298,48 @@ function versionButton(track,v,album){
   btn.setAttribute('aria-pressed',String(v.id===song.id))
   return btn
 }
+// Complete links are bearer access to the whole collection. Only read the
+// fragment. Never follow a pasted URL, send the file, or persist its content.
+function linkKey(text){
+  for(const line of text.split(/\s+/)){
+    if(!line.startsWith('https://'))continue
+    try{
+      const source=new URL(line)
+      if(source.origin!==location.origin||source.pathname!==location.pathname)continue
+      const key=new URLSearchParams(source.hash.slice(1)).get('k')
+      if(/^[\w-]{43}$/.test(key))return key
+    }catch{}
+  }
+  return null
+}
+function clearUnlock(){
+  $('unlockLink').value=''
+  $('linkFile').value=''
+  $('linkError').hidden=true
+}
+click('openLyrics',()=>{clearUnlock();$('unlockPanel').showModal()})
+on('unlockPanel','close',clearUnlock)
+on('unlockLink','input',()=>{$('linkFile').value='';$('linkError').hidden=true})
+on('linkFile','change',()=>{$('unlockLink').value='';$('linkError').hidden=true})
+on('unlockForm','submit',async e=>{
+  e.preventDefault()
+  const file=$('linkFile').files?.[0]
+  let token
+  try{
+    if(!file||file.size<=32768)token=linkKey(file?await file.text():$('unlockLink').value)
+  }catch{}
+  if(!$('unlockPanel').open)return
+  if(!token){
+    $('linkError').textContent='請使用這個網站的完整分享連結，或原本的連結文字檔。'
+    $('linkError').hidden=false
+    return
+  }
+  const dest=shareURL(physicalId(song.id),player.resume||startAt(song.id),theater)
+  dest.hash='k='+token
+  clearUnlock()
+  $('unlockPanel').close()
+  location.replace(dest.href)
+})
 function sharePreview(){
   const include=access.mode==='shared'&&$('shareWords').checked
   const at=$('sharePosition').checked?Number($('sharePosition').value):startAt(song.id)
@@ -1460,6 +1502,7 @@ prepareProgram()
 function setLookup(text,action='',busy=false){
   $('lookup').hidden=!text||!!draft
   $('statusText').textContent=text
+  $('openLyrics').hidden=access.mode!=='public'||busy||!songKey(song.id)||!!song.rows.length
   const link=$('recordLink')
   const referenceId=song.auto?.sourceId||pinnedLyrics(song.id)
   link.hidden=inConcert()||!referenceId||busy||!!draft

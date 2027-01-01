@@ -1,6 +1,11 @@
 // No secrets in query parameters, public assets, or persistent storage.
 // Strip the fragment before loading any third-party scripts.
 export const local=['127.0.0.1','localhost'].includes(location.hostname)
+// Pasting a complete link for the already open URL changes only its hash.
+// The browser will not start a new module graph without an explicit reload.
+window.addEventListener('hashchange',()=>{
+  if(new URLSearchParams(location.hash.slice(1)).has('k'))location.reload()
+})
 const fragment=new URLSearchParams(location.hash.slice(1))
 const hasKey=fragment.has('k')
 const raw=fragment.get('k')
