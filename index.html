@@ -11,9 +11,9 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=20">
   <link rel="stylesheet" href="stage.css?v=20">
-  <link rel="stylesheet" href="finish.css?v=21">
+  <link rel="stylesheet" href="finish.css?v=22">
   <link rel="stylesheet" href="player.css?v=20">
-  <script src="app.js?v=21" type="module"></script>
+  <script src="app.js?v=22" type="module"></script>
 </head>
 <body id="top">
 <div id="atmosphere" aria-hidden="true">
@@ -91,7 +91,10 @@
       <button class="speed" id="speed" aria-label="播放速度" title="調整播放速度" popovertarget="speedMenu">1×</button>
     </div>
     <div class="sequence" id="sequence" hidden>
-      <div class="upNext"><i data-i="queue"></i><span id="queueLabel"></span><strong id="queueTitle"></strong></div>
+      <div class="queuePreview">
+        <div class="upNext previous"><i data-i="queue"></i><span>上一首</span><strong id="previousTitle"></strong></div>
+        <div class="upNext"><i data-i="queue"></i><span id="queueLabel"></span><strong id="queueTitle"></strong></div>
+      </div>
       <button class="follow" id="autoAlbum" role="switch" aria-checked="false" title="播完最後一首後自動播放下一張專輯">接播下一張專輯<span></span></button>
     </div>
     <div class="versions" id="versions" hidden></div>

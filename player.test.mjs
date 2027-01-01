@@ -1,11 +1,65 @@
 // Run with node --test player.test.mjs. The player tests need no live network.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {albums,videoIndex} from './catalog.js'
+import {readFileSync} from 'node:fs'
+import {albums,videoIndex,timeline} from './catalog.js'
+import {materialise,primeCache,songKey} from './offline.js'
+import {activeAt} from './core.js'
 import {Player} from './player.js'
 import {adjacent,shuffledOrder} from './sequence.js'
 import {scenes} from './scenes.js'
 import {themeFor} from './albums.js'
+
+const presets=primeCache(JSON.parse(readFileSync(new URL('./library.json',import.meta.url),'utf8')))
+function loadPreset(id,anchor){
+  const entry=presets.get(songKey(id))
+  return materialise({id,anchor,rows:[]},entry,entry.revision)
+}
+
+test('video cues follow their own cuts without changing the studio recordings',()=>{
+  for(const [id,at] of [['sqgxcCjD04s',17360],['9WKzt9QEmD4',10510],['VIDQTyNmkN4',39039],['86BST8NIpNM',8347]]){
+    const song=loadPreset(id)
+    assert.equal(song.offset,0)
+    assert.equal(song.rows[0].at,at)
+    assert.deepEqual(song.rows.map(r=>r.at),timeline.get(id).map(n=>Math.round(n*1000)))
+    assert.equal(loadPreset(id,at+150).offset,150)
+    for(const [i,row] of song.rows.entries()){
+      assert.ok(row.at<row.end&&row.end<=(song.rows[i+1]?.at??Infinity))
+    }
+  }
+  const shh=loadPreset('VIDQTyNmkN4')
+  assert.equal(activeAt(shh.rows,215000,0),-1)
+  assert.equal(shh.rows[59].at,221226)
+  assert.equal(shh.rows.at(-1).at,241389)
+  assert.equal(loadPreset('9WKzt9QEmD4').rows.at(-1).at,208750)
+  assert.equal(loadPreset('kHW-UVXOcLU').rows[0].at,60120)
+  for(const id of ['Kevp2lFKSOg','2dVlwcviCwQ','fZ2WGp5EshM','dk22oBpplKA']){
+    const song=loadPreset(id)
+    assert.equal(song.offset,0)
+    assert.deepEqual(song.auto.original,presets.get(songKey(id)).original)
+  }
+  const coin=loadPreset('86BST8NIpNM')
+  assert.equal(coin.rows.length,45)
+  assert.equal(coin.rows[8].at,39898)
+  assert.equal(coin.rows[14].at,73781)
+  assert.notEqual(songKey('86BST8NIpNM'),songKey('dk22oBpplKA'))
+})
+
+test('shorter phrases keep original and translated seeks together in both editions',()=>{
+  for(const [audio,video,count] of [['SkDtXB_3nFI','6J9ixwhDYSM',41],['Loo11mn5mE0','r3WS1BOpgk4',68]]){
+    for(const id of [audio,video]){
+      const song=loadPreset(id)
+      assert.equal(song.rows.length,count)
+      assert.equal(song.offset,0)
+      for(const [i,row] of song.rows.entries()){
+        assert.equal(song.auto.original[i].at,row.at)
+        assert.equal(activeAt(song.rows,row.at,0),i)
+        assert.ok(row.text.length<=13)
+        for(const [beat] of row.beats??[])assert.ok(beat>=0&&row.at+beat<(row.end??Infinity))
+      }
+    }
+  }
+})
 
 test('each recording follows its current release, including shared recordings',()=>{
   const all=albums.flatMap(album=>album.tracks.map(track=>({album,track})))

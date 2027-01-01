@@ -1,11 +1,12 @@
 import {vocalTextForDisplay,keepOriginal} from './language.js'
 import {videoIndex,initialShift,pinnedLyrics} from './catalog.js'
-import {rendition} from './renditions.js'
+import {rendition} from './renditions.js?v=22'
 import {nudgePart,concertId,concertKey,concertRecord} from './medley.js'
 import {mvId,guideId} from './core.js'
 export function songKey(id){
   if(id===concertId)return concertKey
   if(id===guideId)return null
+  if(id==='86BST8NIpNM')return 'coin-mv'
   return id===mvId?'lilac-mv':videoIndex.get(id)?.track.slug
 }
 export const canPreferSaved=s=>songKey(s.id)&&(!s.rows.length||s.auto)&&!s.keepManual

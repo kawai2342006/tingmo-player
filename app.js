@@ -6,7 +6,7 @@ import {Player,playbackStart} from './player.js?v=20'
 import {albums,tracks,trackAlbums,physicalId,startAt,segmentId,videoIndex,catalogSong,timeline,referenceRows,firstCue,initialShift,calibratedShift,coverFor,youtube} from './catalog.js'
 import {adjacent,shuffledOrder} from './sequence.js?v=20'
 import {setScene,paintScene} from './scenes.js?v=21'
-import {songKey,canPreferSaved,materialise,primeCache} from './offline.js?v=19'
+import {songKey,canPreferSaved,materialise,primeCache} from './offline.js?v=22'
 import {paintFill,startFill,stopFill} from './karaoke.js'
 import {concertId,concertLength,concertRecord,chapters,chapterAt,chapterProgress,concertSleeve,concertTitle,nudgePart} from './medley.js'
 import {dress} from './albums.js'
@@ -95,7 +95,8 @@ function presetSong(id){
   const saved=readSong(id)
   const entry=readySongs.get(songKey(id))
   if(!entry||!canPreferSaved(saved))return saved
-  if(saved.auto?.saved&&saved.auto.languageMode===5&&saved.auto.revision===entry.revision)return saved
+  // A video cut can change independently of the shared studio record.
+  // Rebuild from memory, retaining the listener's anchor and favourite.
   return materialise(saved,entry,entry.revision)??saved
 }
 const knownFirst=()=>liveTimings()?song.auto.original.find(r=>r.part===part.index)?.at:song.rows[0]?.at??firstCue(song.id)
@@ -477,24 +478,28 @@ function byLine(direction) {
 function neighbor(direction,cross=true){
   return adjacent(playingAlbum,song.id,direction,cross,shuffleOrder)
 }
+function queueName(item){
+  if(!item)return ''
+  const {album,track:{title}}=item
+  return album===playingAlbum||album.name===title?title:album.name+' · '+title
+}
 function renderSequence(){
   const available=!inConcert()&&videoIndex.has(song.id)
+  const previous=available?neighbor(-1):null
   $('sequence').hidden=!available
   $('shuffle').hidden=!available
   $('shuffle').setAttribute('aria-pressed',String(!!prefs.shuffle))
-  $('prev').disabled=inConcert()?!part?.index:!neighbor(-1)
+  $('prev').disabled=inConcert()?!part?.index:!previous
   $('next').disabled=inConcert()?!chapters[part?.index+1]:!neighbor(1)
   if(!available)return
+  $('previousTitle').textContent=$('previousTitle').title=queueName(previous)||'已是第一首'
   const cross=prefs.autoAlbum===true
   $('autoAlbum').setAttribute('aria-checked',String(cross))
   const next=neighbor(1,cross)
   const newAlbum=next&&next.album!==playingAlbum
   let label=next?'下一首':cross?'歌庫最後一首':'專輯最後一首'
-  let title=next?.track.title??''
-  if(newAlbum){
-    label='下一張專輯'
-    if(next.album.name!==title)title=next.album.name+' · '+title
-  }
+  const title=queueName(next)
+  if(newAlbum)label='下一張專輯'
   $('queueLabel').textContent=repeat?'單曲循環':label
   $('queueTitle').textContent=$('queueTitle').title=repeat?song.title:title
 }

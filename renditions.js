@@ -1,3 +1,5 @@
+import {cueSheets} from './version-cues.js'
+
 // Offsets in milliseconds, estimated from multiple vocal positions shown by
 // iu-fanchant.pages.dev, compared with the selected studio recording. A count
 // and first and last timestamps guard against applying them to a new LRC.
@@ -7,17 +9,13 @@ const plans=new Map([
   ['nP1xjFX86Po',[27,22030,188880,[[0,9400]]]], // unknown planet
   ['RdUV9Ms5GM4',[42,12400,147730,[[0,40600]]]], // dear my crazy soulmate
   ['Hsuy_xzPyWQ',[28,23560,210770,[[0,0]]]], // bye summer
-  ['6J9ixwhDYSM',[22,26470,199720,[[0,4100]]]], // never ending story
   ['l5Z1PBJLUss',[14,160,198350,[[0,100]]]], // beauty
-  ['r3WS1BOpgk4',[40,3970,187440,[[0,1950]]]], // square dream
   ['kHW-UVXOcLU',[53,9920,208170,[[0,50200]]]], // shopper
   ['mFbILexYSQg',[40,10690,186020,[[0,14500]]]], // holssi
   ['Ukzv8TceZIM',[63,11780,211150,[[0,33900],[59,37100],[60,38400],[61,39100],[62,39850]]]], // shh
   ['JleoAppaxi0',[38,23250,243410,[[0,32900]]]], // love wins all
   ['O-1FpjPP6_c',[52,3350,186540,[[0,1250],[4,1450],[11,1650],[19,1850],[22,2050],[28,2500],[37,2750],[42,6250],[49,5950]]]], // I stan U live
   ['SmQhRHS9-YA',[34,1420,238080,[[0,3400]]]], // winter sleep
-  ['sqgxcCjD04s',[38,11870,191320,[[0,8200]]]], // strawberry moon
-  ['86BST8NIpNM',[52,8530,185980,[[0,100]]]], // coin
   ['0-q1KafFCLU',[36,1260,191330,[[0,2300]]]], // celebrity
   ['Cxzzg7L3Xgc',[44,18080,158270,[[0,71700]]]], // eight live
   ['TgOu00Mf3kI',[44,18080,158270,[[0,14100]]]], // eight mv
@@ -56,22 +54,32 @@ const plans=new Map([
   ['7WINyXmPRAE',[27,2370,161420,[[0,0],[1,-2350],[9,-1700],[15,-1200],[19,-650]]]], // well-rock-ver mv
 ])
 export function rendition(id,original){
-  const plan=plans.get(id)
-  if(!plan)return null
-  const [count,first,last,segments,limit=count]=plan
-  if(original.length!==count || original[0].at!==first || original.at(-1).at!==last)return null
-  const cues=original.slice(0,limit).map((row,i)=>{
-    const shift=segments.findLast(([start])=>start<=i)[1]
-    const at=row.at+shift
-    const cue={...row,at}
-    if(row.end!=null)cue.end=row.end+shift
-    return cue
-  })
+  const sheet=cueSheets.get(id)
+  let cues,segmented,excerpt=false
+  if(sheet){
+    const {times,first,last}=sheet
+    if(original.length!==times.length||original[0].at!==first||original.at(-1).at!==last)return null
+    cues=original.map((row,i)=>({...row,at:times[i][0],end:times[i][1]}))
+    segmented=true
+  }else{
+    const plan=plans.get(id)
+    if(!plan)return null
+    const [count,first,last,segments,limit=count]=plan
+    if(original.length!==count || original[0].at!==first || original.at(-1).at!==last)return null
+    segmented=segments.length>1
+    excerpt=limit<count
+    cues=original.slice(0,limit).map((row,i)=>{
+      const shift=segments.findLast(([start])=>start<=i)[1]
+      const cue={...row,at:row.at+shift}
+      if(row.end!=null)cue.end=row.end+shift
+      return cue
+    })
+  }
   if(cues.some((r,i)=>r.at<0||i>0&&r.at<=cues[i-1].at))return null
   for(const [i,row] of cues.entries()){
     const next=cues[i+1]
     if(next&&row.end>next.at)row.end=next.at
-    if(!next&&limit<count)row.end=Math.min(row.end??Infinity,row.at+4000)
+    if(!next&&excerpt)row.end=Math.min(row.end??Infinity,row.at+4000)
     if(!row.beats?.length)continue
     const span=Math.min(next?.at??Infinity,row.end??Infinity)-row.at
     const tail=row.beats.at(-1)
@@ -80,5 +88,5 @@ export function rendition(id,original){
     const scale=n=>n==null?null:Math.round(n*span/length)
     row.beats=row.beats.map(([s,e])=>[scale(s),scale(e)])
   }
-  return {cues,segmented:segments.length>1,excerpt:limit<count}
+  return {cues,segmented,excerpt}
 }

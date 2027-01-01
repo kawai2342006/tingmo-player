@@ -279,7 +279,12 @@ nav .albumLink svg,#library svg{width:19px;height:19px}
 .sequence{justify-content:space-between;border-top:1px solid var(--line);padding-top:9px;margin-top:13px}
 .upNext{color:var(--muted);font-size:.875rem;white-space:nowrap}
 .upNext i{color:var(--mint)}
-#queueTitle{font-weight:580;color:var(--ink);text-overflow:ellipsis;overflow:hidden}
+.queuePreview{display:grid;gap:3px;min-width:0}
+.previous i{transform:scaleX(-1)}
+.upNext strong{font-weight:580;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.previous strong{font-weight:500;color:var(--muted)}
+.upNext span{flex:none}
+#autoAlbum{flex:none}
 #autoAlbum{min-height:32px}
 #langSwitch{min-height:34px;font-size:.875rem;padding:5px 11px}
 #repeat[aria-pressed=true]{background:var(--tint)}
