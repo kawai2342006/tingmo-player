@@ -1,6 +1,6 @@
-import {charm,vintageMargin} from './vintage-controls.js'
+import {charm,vintageMargin} from './vintage-controls.js?v=25'
 import {archiveMargin} from './archive-decoration.js'
-import {painter} from './artwork.js?v=24'
+import {painter} from './artwork.js?v=25'
 
 // The canvas is a sibling of the scrolling list. Compose from its edges,
 // leaving a clear centre for long lines and karaoke fills. All changes are

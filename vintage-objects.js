@@ -1,3 +1,4 @@
+import {debutObject} from './debut-objects.js'
 // Miniatures in local coordinates ±110. The same vector objects are used
 // on the cover, in the playing album inset and in the sticky header.
 const {sin,cos,PI}=Math
@@ -95,7 +96,8 @@ export function vintageObject(d,slug,scene,t){
     }
     const tools={c,g,p,o,rect,L,R,star,glow,ink,mid,light,gold,sway,bob,t,disk,line,both,rays,plate,label,
       silk,brass,paper,shade,enamel,glass,face,halo,heart,moon,cloud,leaf,rose,dial,keys,mic,pairWings}
-    if(style==='deco')theatre(slug,tools)
+    if(scene.debut)debutObject(slug,style,tools)
+    else if(style==='deco')theatre(slug,tools)
     else if(style==='piano')jazz(slug,tools)
     else if(style==='castle')fantasy(slug,tools)
     else if(style==='mail'||style==='film')keepsakes(slug,style,tools)

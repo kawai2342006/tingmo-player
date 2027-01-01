@@ -1,3 +1,4 @@
+import {debutGround} from './debut-art.js'
 import {vintageGround} from './vintage-ground.js'
 import {archiveGround} from './archive-decoration.js'
 // A 1200 × 675 design space shared by the cover and the live lyric panel.
@@ -226,7 +227,8 @@ export function landscape(canvas,scene,seed){
       for(let i=0;i<26;i++)d.oval(x,332,120+i*4.1,664-i*14,null,colors[3]+'24',1)
     }
   }
-  if(scene.cut)vintageGround(d,scene)
+  if(scene.debut)debutGround(d,scene)
+  else if(scene.cut)vintageGround(d,scene)
   else if(scene.glyph)archiveGround(d,scene)
   printFinish(d,colors,style)
 }

@@ -1,8 +1,8 @@
-import {vintageScene} from './vintage-scenes.js'
+import {vintageScene} from './vintage-scenes.js?v=25'
 import {archiveScenes} from './archive-scenes.js'
-import {landscape,painter} from './artwork.js?v=24'
-import {drawMotif} from './motifs.js?v=24'
-import {setOrnaments,paintOrnaments} from './ornaments.js?v=24'
+import {landscape,painter} from './artwork.js?v=25'
+import {drawMotif} from './motifs.js?v=25'
+import {setOrnaments,paintOrnaments} from './ornaments.js?v=25'
 
 // Each track keeps the release's typeface and has its own light, materials,
 // animated subject and particle behaviour. Versions share the same slug.
@@ -47,11 +47,10 @@ export const scenes={
   epilogue:plate('paper','20132c 63446b eaa2ca ffe0ac','paper','note')
 }
 
-// The same recording can belong to several releases, including older
-// releases outside the illustrated range. Resolve by edition before caching.
+// Resolve by edition before caching. Reissues can share a recording.
 export function sceneFor(album,slug,theme){
   if(album?.year>=2014)return scenes[slug]
-  if(album?.year>=2011)return vintageScene(theme.scene,slug)
+  if(album?.year>=2008)return vintageScene(theme.scene,slug)
 }
 
 let current

@@ -1,9 +1,11 @@
-// 2011–2013. Outlines are centred on the play/pause icon in a 100 × 100
+import {debutEditions} from './debut-scenes.js'
+// 2008–2013. Outlines are centred on the play/pause icon in a 100 × 100
 // drawing. Keep the central 28 × 28 area clear for the transport controls.
 function pin(palette,motion,cut,inlay){
   return {colors:palette.split(' ').map(hex=>'#'+hex),motion,cut,inlay}
 }
 const editions={
+  ...debutEditions,
   monday:{
     'monday-afternoon':pin('0c2037 31668c 9be9ff ffcf95','foam',
       'M-37-22H26V-17C55-27 54 13 24 14Q20 24 11 26H30Q30 35-6 35T-42 26H-22Q-37 18-37-22Z',

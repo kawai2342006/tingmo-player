@@ -1,8 +1,9 @@
-import {cutPin,enamel,charm,vintageHeader,vintageRail} from './vintage-controls.js'
+import {buttonFor} from './play-keys.js'
+import {cutPin,enamel,charm,vintageHeader,vintageRail} from './vintage-controls.js?v=25'
 import {archiveHeader,archiveRim,archiveRail} from './archive-decoration.js'
-import {painter} from './artwork.js?v=24'
-import {drawMotif} from './motifs.js?v=24'
-import {lyricArt} from './lyric-art.js?v=24'
+import {painter} from './artwork.js?v=25'
+import {drawMotif} from './motifs.js?v=25'
+import {lyricArt} from './lyric-art.js?v=25'
 
 // Line engravings in a 20-unit square. The same stamp marks the play
 // medallion, the moving position on the timeline and its smaller waypoints.
@@ -56,8 +57,12 @@ function setup(){
 export function setOrnaments(scene,slug,seed){
   if(!views)setup()
   const mark=scene.mark??defaults[scene.motion]??'star'
-  const icon=scene.cut?cutPin(scene):{symbol:new Path2D(scene.glyph??engravings[mark])}
-  design={...scene,...icon,slug,seed,mark,progress:0}
+  // Recent releases retain their original rail and lyric engravings.
+  const button=buttonFor(scene,slug)
+  const pin=button?cutPin(button):null
+  const symbol=scene.cut?pin.symbol:new Path2D(scene.glyph??engravings[mark])
+  design={...scene,...pin,symbol,slug,seed,mark,progress:0}
+  document.body.toggleAttribute('data-enamel',!!pin)
   document.body.dataset.mark=mark
 }
 
@@ -277,7 +282,7 @@ function water(d,w,cx,t){
 
 
 function medallion(d,w,h,t){
-  if(design.cut)return enamel(d,w,h,t,design)
+  if(design.outline)return enamel(d,w,h,t,design)
   const {c,group,oval,star,linear,radial,path}=d
   const {colors,style,motion,mark}=design
   const [night,mid,light,gold]=colors
@@ -415,4 +420,3 @@ function timeline(d,w,h,t){
     star(9*cos(t*.9-.85),9*sin(t*.9-.85),3.5,ivory)
   })
 }
-

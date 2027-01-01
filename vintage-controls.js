@@ -1,13 +1,14 @@
+import {debutBorder,debutRail} from './debut-art.js'
 // The two buttons, playhead and lyric pendant share the same die-cut.
 const {sin,cos,PI}=Math
 const silk='#fff9e8'
 
-export function cutPin({cut,inlay}){
+export function cutPin({cut,inlay,inset}){
   const outline=new Path2D(cut)
   const engraving=new Path2D(inlay)
   const small=new Path2D()
   small.addPath(outline,new DOMMatrix().scale(.21))
-  return {outline,engraving,symbol:small}
+  return {outline,engraving,insert:inset?new Path2D(inset):null,symbol:small}
 }
 
 export function enamel(d,w,h,t,design){
@@ -41,6 +42,19 @@ export function enamel(d,w,h,t,design){
     edge(silk+'ee',2)
     group(0,0,0,.87,()=>edge(gold+'9f',.86))
   })
+  if(design.insert){
+    c.fillStyle=linear(-29,-29,30,33,mid,gold,mid,light,dark)
+    c.fill(design.insert)
+    c.lineWidth=1
+    c.strokeStyle=silk+'df'
+    c.stroke(design.insert)
+    if(style==='yarn'){
+      group(0,0,0,.78,()=>{
+        c.setLineDash([2.5,3])
+        edge(mid+'ba',1.1)
+      })
+    }
+  }
   // Engraving is a separate path so it can extend outside the glazed edge.
   c.strokeStyle=dark+'cc'
   c.lineWidth=2.15
@@ -85,7 +99,8 @@ export function vintageRail(d,w,x,t,design){
   const [dark,,light,gold]=colors
   const size=16+Math.abs(seed%8)
   const beat=motion==='meter'?1.9:.65
-  if(style==='piano'||style==='film'||style==='mail'||style==='radio'){
+  if(design.debut)debutRail(d,w,x,t,design)
+  else if(style==='piano'||style==='film'||style==='mail'||style==='radio'){
     const pitch={piano:8,film:12,mail:14,radio:4}[style]
     for(let u=0,i=0;u<w;u+=pitch,i++){
       const tone=(u<x?gold:light)+(u<x?'cb':'87')
@@ -145,6 +160,7 @@ export function frieze(d,w,t,design){
   const {style,colors,seed}=design
   const [dark,mid,light,gold]=colors
   const span=Math.min(540,w)
+  if(design.debut)return debutBorder(d,span,t,design)
   const step=25+Math.abs(seed%12)
   const sway=sin(t*.31)
   group(0,0,0,1,()=>{

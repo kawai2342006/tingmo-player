@@ -355,6 +355,11 @@ nav .albumLink svg,#library svg{width:19px;height:19px}
 [data-scene=castle] .sleeveText{left:6.5%;width:44%}
 [data-scene=mail] #sleeveTitle{font-family:"Courier New",monospace;letter-spacing:-.055em}
 [data-scene=sunrise] #sleeveTitle,[data-scene=hearts] #sleeveTitle{font-family:"Trebuchet MS",sans-serif;font-weight:bold}
+[data-scene=score] #sleeveTitle{font-family:"Bodoni MT",Didot,Georgia,serif;font-style:italic}
+[data-scene=forest] #sleeveTitle{letter-spacing:.028em;font-variant:small-caps}
+[data-scene=yarn] #sleeveTitle{font-family:"Courier New",monospace;letter-spacing:-.056em}
+[data-scene=chat] #sleeveTitle,[data-scene=hills] #sleeveTitle{font-family:"Trebuchet MS",sans-serif;font-weight:600}
+[data-scene=hills] .sleeveText,[data-scene=forest] .sleeveText,[data-scene=yarn] .sleeveText{left:6%;width:43%}
 .sleevePlay{
   display:grid;place-items:center;width:clamp(43px,7.4cqw,92px);aspect-ratio:1;
   background:#21163845;border:1px solid #fff9;border-radius:50%;

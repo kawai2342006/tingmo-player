@@ -1,4 +1,4 @@
-import {vintageObject} from './vintage-objects.js'
+import {vintageObject} from './vintage-objects.js?v=25'
 import {archiveScenes} from './archive-scenes.js'
 import {drawArchiveMotif} from './archive-motifs.js'
 // Small vector subjects painted at the media clock's absolute position.

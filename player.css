@@ -35,18 +35,18 @@ body:not(.medley) #seek::-moz-range-thumb{width:24px;opacity:0}
 .sleevePlay{background:color-mix(in srgb,var(--bg) 42%,transparent);border:0}
 .sleeveText{gap:2.9cqw}
 /* No circular backing behind the cut-out enamel. Keep the full button hit box. */
-[data-mark^="pin-"] #play,[data-mark^="pin-"] #poster .sleevePlay{
+[data-enamel] #play,[data-enamel] #poster .sleevePlay{
   background:transparent;box-shadow:none;border-radius:6px;backdrop-filter:none;color:var(--bg)
 }
-[data-mark^="pin-"] #play::before{content:"";position:absolute;inset:-1px -5px}
-[data-mark^="pin-"] #play svg{width:43%}
-[data-mark^="pin-"] .sleevePlay svg{margin:0;width:clamp(17px,3.1cqw,38px)}
-[data-mark^="pin-"] :is(#playArt,#sleeveArt){filter:drop-shadow(0 2px 4px #07041463)}
-[data-mark^="pin-"] :is(#play:hover #playArt,#poster:hover #sleeveArt){
+[data-enamel] #play::before{content:"";position:absolute;inset:-1px -5px}
+[data-enamel] #play svg{width:43%}
+[data-enamel] .sleevePlay svg{margin:0;width:clamp(17px,3.1cqw,38px)}
+[data-enamel] :is(#playArt,#sleeveArt){filter:drop-shadow(0 2px 4px #07041463)}
+[data-enamel] :is(#play:hover #playArt,#poster:hover #sleeveArt){
   filter:brightness(1.09) drop-shadow(0 1px 6px var(--tint))
 }
 @media(forced-colors:active){
-  [data-mark^="pin-"] :is(#play i,.sleevePlay i){background:Canvas;color:CanvasText}
+  [data-enamel] :is(#play i,.sleevePlay i){background:Canvas;color:CanvasText}
 }
 #theater,.speed,.versions button{border-radius:var(--button-corners,10px)}
 .speed{background:var(--tint);color:var(--ink);border:1px solid var(--line)}

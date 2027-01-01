@@ -7,6 +7,7 @@ import {materialise,primeCache,songKey} from './offline.js'
 import {activeAt} from './core.js'
 import {Player} from './player.js'
 import {adjacent,shuffledOrder} from './sequence.js'
+import {buttonFor} from './play-keys.js'
 import {scenes,sceneFor} from './scenes.js'
 import {themeFor} from './albums.js'
 
@@ -141,28 +142,26 @@ test('2014–2020 engravings are unique and match their album artwork',()=>{
   }
 })
 
-test('2011–2013 scenes and key outlines belong to an album and track pair',()=>{
+test('every album and track pair has its own scene and play key across versions',()=>{
   const marks=new Set(),cuts=new Set()
-  for(const album of albums.filter(a=>a.year<=2013)){
+  for(const album of albums){
     const theme=themeFor(album)
     for(const track of album.tracks){
       const scene=sceneFor(album,track.slug,theme)
-      if(album.year<2011){
-        assert.equal(scene,undefined)
-        continue
-      }
       const key=album.name+' / '+track.title
-      assert.equal(scene?.style,theme.scene,key)
-      assert.ok(scene.cut&&scene.inlay&&!cuts.has(scene.cut),key)
+      assert.ok(scene,key)
+      if(album.year<=2013)assert.equal(scene.style,theme.scene,key)
+      const button=buttonFor(scene,track.slug)
+      assert.ok(button?.cut&&button.inlay&&!cuts.has(button.cut),key)
       assert.ok(scene.mark&&!marks.has(scene.mark),key)
-      cuts.add(scene.cut)
+      cuts.add(button.cut)
       marks.add(scene.mark)
       for(const version of track.versions){
         assert.equal(sceneFor(album,videoIndex.get(version.id).track.slug,theme),scene,key)
       }
     }
   }
-  assert.equal(cuts.size,66)
+  assert.equal(cuts.size,165)
 })
 
 test('a transition retains the active embed and ignores late or duplicate endings',async t=>{
