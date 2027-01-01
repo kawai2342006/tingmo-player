@@ -1,7 +1,8 @@
+import {cutPin,enamel,charm,vintageHeader,vintageRail} from './vintage-controls.js'
 import {archiveHeader,archiveRim,archiveRail} from './archive-decoration.js'
-import {painter} from './artwork.js?v=23'
-import {drawMotif} from './motifs.js?v=23'
-import {lyricArt} from './lyric-art.js?v=23'
+import {painter} from './artwork.js?v=24'
+import {drawMotif} from './motifs.js?v=24'
+import {lyricArt} from './lyric-art.js?v=24'
 
 // Line engravings in a 20-unit square. The same stamp marks the play
 // medallion, the moving position on the timeline and its smaller waypoints.
@@ -55,7 +56,8 @@ function setup(){
 export function setOrnaments(scene,slug,seed){
   if(!views)setup()
   const mark=scene.mark??defaults[scene.motion]??'star'
-  design={...scene,slug,seed,mark,symbol:new Path2D(scene.glyph??engravings[mark]),progress:0}
+  const icon=scene.cut?cutPin(scene):{symbol:new Path2D(scene.glyph??engravings[mark])}
+  design={...scene,...icon,slug,seed,mark,progress:0}
   document.body.dataset.mark=mark
 }
 
@@ -133,7 +135,8 @@ function panorama(d,w,h,t){
   const train=style==='lilac'||style==='rail'
   const sea=motion==='foam'
   const botanical=style==='poppy'||style==='spring'
-  if(design.glyph)archiveHeader(d,cx,t,design)
+  if(design.cut)vintageHeader(d,span,cx,t,design)
+  else if(design.glyph)archiveHeader(d,cx,t,design)
   else if(train)railway(d,span,cx,t,compact)
   else if(sea)water(d,span,cx,t)
   else if(style==='orbit'||style==='moon'){
@@ -174,11 +177,11 @@ function panorama(d,w,h,t){
   if(botanical||style==='lilac')blossoms(d,cx,style==='lilac'?190:118)
   if(style&&style!=='lilac'){
     // The main subject is drawn as vector geometry at header scale.
-    const size=design.glyph ? .133 : (sea||style==='rail'||style==='snow') ? .119 : .145
+    const size=design.cut||design.glyph ? .133 : (sea||style==='rail'||style==='snow') ? .119 : .145
     const y=style==='moon'?267:style==='rail'?230:style==='spring'?195:325
     group(cx,36,0,compact?size*.82:size,()=>{
       c.translate(-855,-y)
-      drawMotif(d,slug,colors,t,true)
+      drawMotif(d,slug,design,t,true)
     })
   }else if(!style){
     glow(cx,36,42,light+'88')
@@ -274,6 +277,7 @@ function water(d,w,cx,t){
 
 
 function medallion(d,w,h,t){
+  if(design.cut)return enamel(d,w,h,t,design)
   const {c,group,oval,star,linear,radial,path}=d
   const {colors,style,motion,mark}=design
   const [night,mid,light,gold]=colors
@@ -344,7 +348,8 @@ function timeline(d,w,h,t){
   c.translate(0,h/2)
   rect(0,-1,w,2,light+'59')
   rect(0,-1.6,x,3.2,ink)
-  if(design.glyph)archiveRail(d,w,x,t,design)
+  if(design.cut)vintageRail(d,w,x,t,design)
+  else if(design.glyph)archiveRail(d,w,x,t,design)
   else if(pulse){
     for(let i=0;i<w;i+=3){
       const r=1+Math.abs(sin(i/22+t)*cos(i/35))*random()*10
@@ -397,6 +402,10 @@ function timeline(d,w,h,t){
     const y=sin(random()*tau+t*.9)*7
     if(j%8===0||stars&&j%3===0)star(u,y,1.8+random()*2,ivory+'d6')
     else oval(u,y,.75,.75,light+'bb')
+  }
+  if(design.cut){
+    glow(x,0,15,light+'a3')
+    return charm(d,x,0,.28,t,design)
   }
   group(x,0,0,1,()=>{
     glow(0,0,15,light+'a3')

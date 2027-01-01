@@ -5,7 +5,7 @@ import {drawIcons,icon} from './icons.js?v=20'
 import {Player,playbackStart} from './player.js?v=20'
 import {albums,tracks,trackAlbums,physicalId,startAt,segmentId,videoIndex,catalogSong,timeline,referenceRows,firstCue,initialShift,calibratedShift,coverFor,youtube} from './catalog.js'
 import {adjacent,shuffledOrder} from './sequence.js?v=20'
-import {setScene,paintScene} from './scenes.js?v=23'
+import {setScene,paintScene} from './scenes.js?v=24'
 import {songKey,canPreferSaved,materialise,primeCache} from './offline.js?v=22'
 import {paintFill,startFill,stopFill} from './karaoke.js'
 import {concertId,concertLength,concertRecord,chapters,chapterAt,chapterProgress,concertSleeve,concertTitle,nudgePart} from './medley.js'
@@ -870,6 +870,12 @@ function openRecording(id,album){
     playingAlbum=album
     if(prefs.shuffle)shuffleOrder=shuffledOrder(album,id)
     renderAlbum(album)
+    // A shared recording may cross the boundary between a custom sleeve
+    // and a standard embed. Only switch the initial view before playback.
+    const poster=!comparing&&!!document.body.dataset.track
+    if(poster!==player.poster&&!player.started&&!player.playing){
+      player.load(physicalId(id),player.resume,{poster})
+    }
     renderSequence()
     put('last',id)
     put('lastAlbum',album.name)

@@ -1,5 +1,6 @@
+import {charm,vintageMargin} from './vintage-controls.js'
 import {archiveMargin} from './archive-decoration.js'
-import {painter} from './artwork.js?v=23'
+import {painter} from './artwork.js?v=24'
 
 // The canvas is a sibling of the scrolling list. Compose from its edges,
 // leaving a clear centre for long lines and karaoke fills. All changes are
@@ -32,6 +33,7 @@ export function lyricArt(d,width,height,t,design){
       oval(-81,-6,1.4,1.4,gold)
       oval(25,-3.6,1.5,1.5,pearl)
       glow(0,0,29,gold+'73')
+      if(design.cut)return charm(d,0,1,.48,t,design)
       oval(0,0,16,16,night+'a6',gold+'9c',.7)
       oval(0,0,19,19,null,light+'80',.55)
       if(mark==='lilac'){
@@ -50,6 +52,7 @@ export function lyricArt(d,width,height,t,design){
   // The bottom of the page has a different silhouette for each material.
   group(0,h,0,1,()=>{
     glow(w*.08,-5,115,mid+'a6')
+    if(design.cut&&!short)return vintageMargin(d,w,t,design)
     if(design.glyph&&!short)return archiveMargin(d,w,t,design)
     if(short||waves||floral||motion==='meter'||style==='pulse'){
       currents(d,w,t,colors,waves,short)

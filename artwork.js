@@ -1,3 +1,4 @@
+import {vintageGround} from './vintage-ground.js'
 import {archiveGround} from './archive-decoration.js'
 // A 1200 × 675 design space shared by the cover and the live lyric panel.
 // Draw the landscape, vegetation and printed textures once per track.
@@ -208,7 +209,7 @@ function printFinish(d,colors,style){
 export function landscape(canvas,scene,seed){
   const {colors,style}=scene
   const d=painter(canvas,seed)
-  const water=['sunset','lilac','spring','rail','tide','moon','sea','snow'].includes(style)
+  const water=['monday','sunrise','sunset','lilac','spring','rail','tide','moon','sea','snow'].includes(style)
   heavens(d,colors,water)
   if(water)coast(d,colors,style==='sea'?400:516)
   if(style==='lilac'||style==='rail')railway(d,colors,style==='rail')
@@ -225,6 +226,7 @@ export function landscape(canvas,scene,seed){
       for(let i=0;i<26;i++)d.oval(x,332,120+i*4.1,664-i*14,null,colors[3]+'24',1)
     }
   }
-  if(scene.glyph)archiveGround(d,scene)
+  if(scene.cut)vintageGround(d,scene)
+  else if(scene.glyph)archiveGround(d,scene)
   printFinish(d,colors,style)
 }

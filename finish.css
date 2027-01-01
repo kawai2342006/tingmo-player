@@ -112,7 +112,7 @@ body:not(.cinema) .verse.current{
 }
 body:not(.cinema) .verse .bars{left:clamp(2px,.35vw,5px)}
 body:not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#a19fb0)}
-body[data-mark^="archive-"]:not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#afadbf)}
+body:is([data-mark^="archive-"],[data-mark^="pin-"]):not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#afadbf)}
 body:not(.cinema) .verse[data-song]{flex-wrap:wrap;row-gap:6px}
 body:not(.cinema) .verse[data-song]::before{
   content:attr(data-song);display:block;flex:0 0 100%;color:var(--foil);text-align:inherit;
@@ -347,6 +347,14 @@ nav .albumLink svg,#library svg{width:19px;height:19px}
 [data-scene=cat] #sleeveTitle{font-family:"Palatino Linotype",Palatino,Georgia,serif;font-weight:600}
 [data-scene=fern] #sleeveTitle,[data-scene=daisy] #sleeveTitle{font-family:"Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.008em}
 [data-scene=daisy] #sleeveTitle{font-style:italic}
+[data-scene=deco] #sleeveTitle{font-family:Didot,"Bodoni MT","Times New Roman",serif;letter-spacing:.045em;font-variant:small-caps}
+[data-scene=piano] #sleeveTitle,[data-scene=twins] #sleeveTitle,[data-scene=peach] #sleeveTitle,[data-scene=lights] #sleeveTitle{font-family:"Palatino Linotype",Palatino,Georgia,serif;font-style:italic}
+[data-scene=castle] #sleeveTitle,[data-scene=crystal] #sleeveTitle{font-family:"Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.018em}
+[data-scene=radio] #sleeveTitle,[data-scene=monday] #sleeveTitle,[data-scene=film] #sleeveTitle{font-family:"Segoe UI Light","Segoe UI",sans-serif;font-weight:300}
+[data-scene=mail] .sleeveText{left:6%;width:41%}
+[data-scene=castle] .sleeveText{left:6.5%;width:44%}
+[data-scene=mail] #sleeveTitle{font-family:"Courier New",monospace;letter-spacing:-.055em}
+[data-scene=sunrise] #sleeveTitle,[data-scene=hearts] #sleeveTitle{font-family:"Trebuchet MS",sans-serif;font-weight:bold}
 .sleevePlay{
   display:grid;place-items:center;width:clamp(43px,7.4cqw,92px);aspect-ratio:1;
   background:#21163845;border:1px solid #fff9;border-radius:50%;

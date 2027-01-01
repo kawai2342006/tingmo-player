@@ -1,7 +1,8 @@
+import {vintageScene} from './vintage-scenes.js'
 import {archiveScenes} from './archive-scenes.js'
-import {landscape,painter} from './artwork.js?v=23'
-import {drawMotif} from './motifs.js?v=23'
-import {setOrnaments,paintOrnaments} from './ornaments.js?v=23'
+import {landscape,painter} from './artwork.js?v=24'
+import {drawMotif} from './motifs.js?v=24'
+import {setOrnaments,paintOrnaments} from './ornaments.js?v=24'
 
 // Each track keeps the release's typeface and has its own light, materials,
 // animated subject and particle behaviour. Versions share the same slug.
@@ -46,19 +47,27 @@ export const scenes={
   epilogue:plate('paper','20132c 63446b eaa2ca ffe0ac','paper','note')
 }
 
+// The same recording can belong to several releases, including older
+// releases outside the illustrated range. Resolve by edition before caching.
+export function sceneFor(album,slug,theme){
+  if(album?.year>=2014)return scenes[slug]
+  if(album?.year>=2011)return vintageScene(theme.scene,slug)
+}
+
 let current
 const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)')
 export function setScene(album,slug,theme){
   const body=document.body
   const banner=document.getElementById('sceneArt')
-  const scene=album?.year>=2014?scenes[slug]:null
+  const scene=sceneFor(album,slug,theme)
   banner.hidden=!scene
   const colors=scene?.colors??[theme.dark,theme.mid,theme.accent,theme.second]
   const [bg,wash,light,foil]=colors
   const mint=scene?'color-mix(in srgb,'+light+' 56%,'+theme.accent+')':light
   for(const [key,value] of Object.entries({bg,wash,mint,foil}))body.style.setProperty('--'+key,value)
   const key=slug??theme.scene
-  const seed=Array.from(key).reduce((s,ch)=>Math.imul(s,31)+ch.charCodeAt(0),0)
+  const seedKey=scene?.cut?scene.mark:key
+  const seed=Array.from(seedKey).reduce((s,ch)=>Math.imul(s,31)+ch.charCodeAt(0),0)
   setOrnaments(scene??{colors,motion:theme.motion},key,seed)
   if(!scene){
     delete body.dataset.track
@@ -67,7 +76,7 @@ export function setScene(album,slug,theme){
   }
   body.dataset.track=slug
   body.dataset.motion=scene.motion
-  if(current?.slug===slug)return
+  if(current?.scene===scene)return
   const base=document.createElement('canvas')
   base.width=1600
   base.height=900
@@ -90,8 +99,10 @@ function drawFrame(canvas,time){
   const d=painter(canvas,seed)
   const {c,group,path,star,glow}=d
   const [,,light,gold]=scene.colors
+  // The last particle's alpha must not tint the next frame after a seek.
+  c.save()
   c.drawImage(base,0,0,1200,675)
-  drawMotif(d,slug,scene.colors,time)
+  drawMotif(d,slug,scene,time)
   const fall=['petal','leaf','paper','snow','confetti'].includes(scene.motion)
   particles.forEach(([u,v,z,a],i)=>{
     const phase=time*(.03+.055*z)
@@ -108,6 +119,7 @@ function drawFrame(canvas,time){
     }else if(i%4===0)star(x,y,4+z*10,'#fff6de',a+time*.2)
     else glow(x,y,3+z*9,hue+'be')
   })
+  c.restore()
 }
 
 export function paintScene(ms,progress){

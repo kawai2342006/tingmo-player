@@ -1,10 +1,13 @@
+import {vintageObject} from './vintage-objects.js'
 import {archiveScenes} from './archive-scenes.js'
 import {drawArchiveMotif} from './archive-motifs.js'
 // Small vector subjects painted at the media clock's absolute position.
 // Keeping transforms local lets a backwards seek reconstruct the same frame.
 const tau=Math.PI*2
 const {sin,cos}=Math
-export function drawMotif(d,slug,[night,mid,light,gold],t,panoramic=false){
+export function drawMotif(d,slug,scene,t,panoramic=false){
+  if(scene.cut)return vintageObject(d,slug,scene,t)
+  const [night,mid,light,gold]=scene.colors
   if(archiveScenes[slug])return drawArchiveMotif(d,slug,[night,mid,light,gold],t)
   const {c,group,path,rect,oval,linear,radial,glow,star,random}=d
   const pearl='#fff6df'
