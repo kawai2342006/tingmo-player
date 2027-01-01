@@ -1,0 +1,235 @@
+/* Sleeve, light spill and a set of fine grooves behind the player. */
+body{
+  --pane:color-mix(in srgb,var(--bg) 72%,#ffffff0b);
+  --glass:linear-gradient(115deg,#ffffff0c,transparent 65%),var(--pane);
+  --edge-lit:inset 0 1px #ffffff17,inset 0 0 0 1px #ffffff0a;
+  --dim:color-mix(in srgb,var(--bg) 76%,black);
+}
+::selection{color:var(--bg);background:var(--mint)}
+#atmosphere{
+  background:
+    radial-gradient(100% 97% at 104% -18%,color-mix(in srgb,var(--wash) 78%,transparent),transparent 80%),
+    radial-gradient(80% 85% at -3% 103%,color-mix(in srgb,var(--wash) 48%,transparent),transparent 84%),
+    linear-gradient(123deg,var(--dim),var(--bg) 66%,var(--dim))
+}
+#silk{
+  position:absolute;inset:-18%;opacity:.53;
+  background:
+    radial-gradient(ellipse 40% 38% at 84% 16%,color-mix(in srgb,var(--foil) 23%,transparent),transparent 87%),
+    radial-gradient(ellipse 32% 64% at 4% 71%,color-mix(in srgb,var(--mint) 17%,transparent),transparent 94%),
+    radial-gradient(ellipse 40% 20% at 55% 85%,color-mix(in srgb,var(--wash) 58%,transparent),transparent);
+  pointer-events:none
+}
+#silk::after,#silk::before{
+  content:"";position:absolute;inset:0;
+  background:repeating-radial-gradient(ellipse 87% 44% at 42% 8%,transparent 0 8px,color-mix(in srgb,var(--mint) 19%,transparent) 9px,transparent 10px 16px);
+  mask-image:radial-gradient(ellipse 52% 22% at 70% 79%,#000a,transparent 100%);
+  transform:rotate(-19deg)
+}
+#silk::after{transform:scaleX(-1) rotate(8deg);opacity:.68}
+.soundField{position:absolute;inset:0;width:100%;height:100%;opacity:.15;mask-image:linear-gradient(105deg,#000 1%,#0006 45%,#0001 72%,#0008)}
+.cinema .soundField{opacity:.105}
+#atmosphere::before{opacity:.16;mask-image:linear-gradient(175deg,transparent 24%,black 89%)}
+#atmosphere::after{opacity:.042}
+header{
+  background:linear-gradient(110deg,color-mix(in srgb,var(--bg) 86%,transparent),color-mix(in srgb,var(--bg) 55%,transparent));
+  box-shadow:0 8px 32px -22px #0008;border-color:#ffffff15
+}
+.brand{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;gap:.56rem;letter-spacing:.1em}
+.brand small{font:600 .75rem/1 var(--font);letter-spacing:.22em;opacity:.82;color:var(--mint);padding-top:.2rem}
+.brandWave{background:linear-gradient(137deg,var(--mint) 35%,var(--foil));width:2rem;height:2rem}
+.urlbar,.filter{background:linear-gradient(110deg,#ffffff0d,#ffffff06),#0a0b141f;box-shadow:inset 0 1px 6px #0002}
+.urlbar:focus-within,.filter:focus-within{box-shadow:0 0 0 3px var(--tint)}
+.soft,.outline,.versions button,.versions a,.period{border-color:#ffffff20;box-shadow:inset 0 1px #ffffff08}
+.primary,.play{
+  background:linear-gradient(148deg,color-mix(in srgb,var(--mint) 75%,white),var(--mint) 58%,color-mix(in srgb,var(--mint) 73%,var(--foil)));
+  box-shadow:inset 0 1px 1px #fffa,0 2px 10px #0002
+}
+.play{box-shadow:inset 0 1px 1px #fffa,0 0 0 5px #ffffff08,0 5px 28px -7px var(--keyline)}
+#seek{--rail:linear-gradient(90deg,var(--mint),var(--foil) var(--progress),#ffffff2f var(--progress))}
+.medley #seek{--rail:var(--divisions),linear-gradient(90deg,var(--mint),var(--foil) var(--progress),#ffffff2f var(--progress))}
+#time,#duration,#delta,.cue,.chapter time,.concertDetail{font-variant-numeric:tabular-nums}
+.recordArt,.art,.performanceArt{outline:1px solid #ffffff1f;outline-offset:-1px;box-shadow:0 7px 17px -7px #0009}
+.recordArt::after,.art::after,.performanceArt::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:1;
+  background:linear-gradient(127deg,#ffffff21,transparent 40%,#0a0b1412 88%);
+  box-shadow:inset 0 0 0 1px #ffffff18,inset 0 1px #ffffff2b
+}
+.art::after{
+  background:
+    linear-gradient(90deg,#0003,transparent 2%,#fffa 2.4%,#0002 2.9%,transparent 4%),
+    linear-gradient(127deg,#ffffff1c,transparent 38% 72%,#ffffff0f)
+}
+.album .art{border-radius:6px}
+.album[aria-pressed=true] .art{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--mint),0 10px 28px -6px var(--wash)}
+.album[aria-pressed=true] b{color:var(--mint)}
+.coverMeta{font-variant-numeric:tabular-nums;letter-spacing:.035em}
+.albumScene,.albumFeature:not(.resultsOnly){
+  background:radial-gradient(ellipse at 90% 5%,color-mix(in srgb,var(--foil) 26%,transparent),transparent 68%),
+    linear-gradient(118deg,var(--bg) -35%,var(--wash) 80%);
+  box-shadow:var(--edge-lit),0 10px 25px -16px #000a;
+  border-radius:13px
+}
+.albumScene::after,.albumFeature:not(.resultsOnly)::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-radial-gradient(circle at 92% 144%,transparent 0 2px,#fff2 3px,transparent 4px 6px);
+  mask-image:linear-gradient(90deg,transparent 11%,#0007 51%,transparent 83%)
+}
+.albumScene .albumType strong{text-wrap:balance;text-shadow:0 2px 10px #0006}
+body:not(.cinema) .screen{box-shadow:0 1px 0 #ffffff0c,0 24px 52px -18px #0009,0 2px 24px -9px var(--wash)}
+body:not(.cinema) .words{
+  border-radius:14px;background:linear-gradient(to right,transparent,#09091820,transparent);
+}
+body:not(.cinema) .verse.current{
+  background:linear-gradient(93deg,transparent 1%,var(--tint) 32%,transparent 99%)
+}
+body:not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#9795a5)}
+body:not(.cinema) .verse[data-song]{flex-wrap:wrap;row-gap:6px}
+body:not(.cinema) .verse[data-song]::before{
+  content:attr(data-song);display:block;flex:0 0 100%;color:var(--foil);text-align:inherit;
+  font:620 .78rem/1.5 var(--font);letter-spacing:.062em;margin-bottom:4px
+}
+body:not(.cinema) .verse[data-song] .bars{top:68%}
+#list .verse.current .lyricUnit.sung{text-shadow:0 0 12px var(--tint)}
+dialog,.menu{border-color:#ffffff21;box-shadow:var(--edge-lit),0 30px 100px -22px #000c}
+dialog{background:linear-gradient(155deg,color-mix(in srgb,var(--wash) 32%,var(--bg)),var(--bg) 45%)}
+.albumTop{margin-bottom:16px}
+#concert{
+  display:flex;gap:1rem;align-items:stretch;border-radius:15px;margin:18px 0 22px;
+  background:repeating-radial-gradient(circle at 68% 200%,#ffe0c406 1px,transparent 2px 5px),
+    linear-gradient(107deg,#151722 15%,#402739 59%,#2b222e);
+  color:#fff8ef;box-shadow:var(--edge-lit),0 7px 28px -16px #000a;
+  position:relative
+}
+#concertStart{flex:1;min-width:0;justify-content:flex-start;gap:clamp(16px,2.4vw,50px);text-align:left;padding:10px;border-radius:14px}
+.performanceArt{
+  display:block;width:clamp(155px,15vw,236px);aspect-ratio:16/9;position:relative;
+  overflow:hidden;border-radius:9px;flex:none;background:linear-gradient(140deg,#522333,#93586a)
+}
+.performanceArt img{width:100%;height:100%;object-fit:cover}
+.performanceArt i{position:absolute;bottom:10%;right:7%;padding:8px;border-radius:50%;color:#1c1620;background:#ffecda;box-shadow:0 2px 10px #0005}
+.performanceArt svg{width:1rem;height:1rem}
+.performanceText,.chapterName{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:3px}
+.concertKicker{font:650 .75rem/1.5 var(--font);color:#ffcca8;letter-spacing:.13em}
+.performanceText strong{font:500 clamp(1.7rem,2.65vw,3.2rem)/1.15 Georgia,serif;letter-spacing:-.018em}
+.performanceText em{font-style:normal}
+.concertDetail{font-size:.88rem;line-height:1.5;color:#ecdadc}
+#concertStart:is(:hover,[aria-pressed=true]) strong{color:#ffcb9f}
+.admission{display:flex;align-items:center;padding-inline:clamp(15px,2vw,42px);border-inline-start:1px dashed #ffffff42;gap:2.4vw}
+.admission button{color:#fff8ef;background:#ffdeca0e;border-color:#fed1bb55;white-space:nowrap}
+.admission button:hover{background:#ffdaac20}
+.miniSet{display:flex;gap:4px;align-items:center}
+.miniSet span{width:7px;height:32px;border-radius:5px;transform:rotate(18deg);background:linear-gradient(var(--mint),var(--foil));box-shadow:0 1px 5px #0002}
+.miniSet span:nth-child(3n){height:24px}
+.miniSet span:nth-child(4n){height:44px}
+#program{padding:0 18px 12px;max-height:min(88dvh,880px);width:min(94vw,515px)}
+#program .dialoghead{position:sticky;top:0;z-index:1;padding:18px 5px 12px;margin-bottom:5px;background:var(--pop);border-bottom:1px solid var(--line);margin-inline:-18px;padding-inline:22px}
+#program .concertKicker{color:var(--mint);margin-bottom:3px}
+.chapter{display:flex;width:100%;gap:14px;justify-content:flex-start;text-align:left;padding:8px;border-radius:10px}
+.chapter time{color:var(--muted);margin-left:auto;font-size:.875rem}
+.chapter[aria-current=true],.chapter:is(:hover,:focus-visible){background:var(--tint);color:var(--mint)}
+.chapterName{white-space:normal;gap:0}
+.chapterName strong{font-size:1rem;line-height:1.25}
+.chapterName small{font-size:.83rem;color:var(--muted)}
+.chapterStamp{display:grid;place-items:center;flex:none;width:52px;height:43px;border-radius:7px;color:white;font-size:1rem;line-height:1.1;font-weight:700;text-shadow:0 1px 5px #000;
+  background:linear-gradient(#08061444,#08061472),var(--illustration) 80% center/cover no-repeat,var(--wash)}
+#currentPart{color:var(--mint);background:linear-gradient(90deg,var(--tint) var(--part,0%),transparent var(--part,0%)),#ffffff05;border:1px solid var(--keyline)}
+#currentPart i svg{height:17px;width:17px}
+#passage{position:absolute;inset:0;width:100%;color:var(--mint);background:transparent;white-space:normal;font-size:var(--caption);font-family:var(--words);padding:4px 10px}
+.cinema #passage:not([hidden])+#list{visibility:hidden}
+.cinema #cinemaParts{color:var(--mint);min-width:32px}
+.cinema .projection{background:linear-gradient(90deg,#020208b0,#02020824,#020208b0)}
+.cinema #atmosphere::before{opacity:.15}
+.cinema .cinemaTools{min-width:0}
+.cinema .track::before{opacity:.28}
+.cinema.medley .track::after{
+  content:"";position:absolute;bottom:0;left:0;width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--mint),transparent);opacity:.58
+}
+@media(min-width:901px) and (min-height:740px){
+  body:not(.cinema) main:not(.stacked) .lyrics::before{
+    content:"";position:absolute;inset:-8px -11px;border-radius:21px;z-index:-1;
+    background:linear-gradient(142deg,#ffffff08,transparent 40% 73%,#ffffff05);
+    box-shadow:inset 0 1px #ffffff10,inset 0 -1px #ffffff0b;pointer-events:none
+  }
+}
+@media(max-width:1130px){.brand small{display:none}}
+@media(max-width:960px){.miniSet{display:none}}
+@media(max-width:680px){
+  #concert{gap:0;border-radius:11px}
+  #concertStart{gap:11px;padding:9px}
+  .performanceArt{width:19vw;aspect-ratio:1}
+  .performanceArt i{right:4px;bottom:4px;padding:5px}
+  .performanceArt svg{width:.75rem;height:.75rem}
+  .performanceText strong{font-size:clamp(1.05rem,4.1vw,1.6rem);white-space:normal}
+  .concertKicker{font-size:.75rem;letter-spacing:.035em}
+  .performanceText{gap:3px;white-space:normal}
+  .concertDetail{font-size:.78rem}
+  .admission{padding-inline:9px}
+  .admission button{font-size:.875rem;padding:6px 10px}
+  .admission i{display:none}
+  .medley #artist{font-size:.78rem}
+}
+@media(max-width:420px){
+  #concertStart .concertKicker{letter-spacing:0}
+  #concertStart .performanceArt{width:17vw}
+  .admission button{padding:4px 6px}
+  .admission{padding-inline:7px}
+}
+@media(max-width:355px){#concertStart .performanceArt{display:none}}
+@media(max-width:1460px){
+  .cinema.medley #cinemaExit span{display:none}
+  .cinema.medley #cinemaExit i{display:flex}
+  .cinema.medley #cinemaExit{padding-inline:9px}
+}
+@media(max-width:965px){
+  .cinema.medley .cinemaTools{gap:2px;padding-inline:2px}
+  .cinema.medley .cinemaTools button{min-width:31px;padding-inline:5px}
+  .cinema.medley #cinemaLang{padding-inline:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .motion #silk{transform:translate3d(var(--dx,0%),var(--dy,0%),0) rotate(var(--tilt,0deg));opacity:var(--strength,.54);transition:transform .42s linear,opacity .45s linear}
+  .motion .art,.motion .art img,.motion .performanceArt img{transition:transform .45s cubic-bezier(.2,.64,.26,1)}
+  .motion #concertStart:hover img,.motion .album:hover .art img{transform:scale(1.045)}
+  .motion .recordArt{transition:box-shadow .4s ease}
+  .motion .play:hover{transform:translateY(-1px);box-shadow:0 0 0 6px #ffffff0d,0 3px 22px var(--keyline)}
+}
+@media(prefers-reduced-motion:reduce){#silk{transition:none}body{transition:none}}
+
+/* Recovery actions sit outside the YouTube player, also in theatre mode. */
+#playNotice .inline{gap:6px 14px;flex-wrap:wrap}
+#playNotice #compareHost,.versions .shareTrack{
+  display:inline-flex;align-items:center;border:1px solid var(--keyline);
+  font-size:.875rem;font-weight:650;text-decoration:none;border-radius:9px;
+  padding:6px 11px;color:var(--mint);background:var(--tint);line-height:1.4
+}
+#playNotice #compareHost{background:var(--mint);color:var(--bg)}
+#playNotice .inline :is(a,button){white-space:nowrap}
+body:not(.cinema) #playNotice .inline{margin-top:7px}
+.cinema #playNotice .inline{flex-shrink:1}
+body.cinema:has(#playNotice:not([hidden]) #compareHost:not([hidden])){--notice:88px}
+@media(max-width:760px){
+  body.cinema:has(#playNotice:not([hidden]) #compareHost:not([hidden])){--notice:114px}
+  .cinema #playNotice .inline{margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:480px){
+  body.cinema:has(#playNotice:not([hidden]) #compareHost:not([hidden])){--notice:75px}
+  .cinema #playNotice{padding:4px 8px}
+}
+
+
+#checkPanel,#accessWarning{margin:8px auto 16px;border:1px solid var(--keyline);background:var(--tint);border-radius:18px;padding:16px 20px}
+.testHead,#checkOptions{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.testHead{justify-content:space-between;margin-bottom:12px}
+#checkPanel a{font-size:.9375rem;color:var(--mint)}
+#checkNote{margin:.7rem 0 0;color:var(--muted);font-size:.9375rem}
+.testOption{padding:9px 15px;border-radius:10px;border:1px solid var(--keyline);text-decoration:none}
+#checkOptions a[aria-current]{background:var(--mint);color:var(--bg);font-weight:650}
+#shareDetails{min-height:3.5em}
+#shareAddress{font-family:ui-monospace,monospace;font-size:1rem}
+#sharePanel .preference{padding-block:4px}
+#sharePanel .preference input{width:18px;margin:0}
+#sharePanel #shareTrack{font-weight:600;color:var(--mint)}
+#sharePanel .dialogfoot{display:flex}
+#accessWarning{color:var(--ink)}
+@media(max-width:620px){.testOption{flex:1 1 100%;text-align:center}}
