@@ -1,6 +1,6 @@
 import {landscape,painter} from './artwork.js'
 import {drawMotif} from './motifs.js'
-import {setOrnaments,paintOrnaments} from './ornaments.js'
+import {setOrnaments,paintOrnaments} from './ornaments.js?v=21'
 
 // Each track keeps the release's typeface and has its own light, materials,
 // animated subject and particle behaviour. Versions share the same slug.

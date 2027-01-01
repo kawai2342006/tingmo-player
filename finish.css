@@ -77,13 +77,41 @@ header{
 }
 .albumScene .albumType strong{text-wrap:balance;text-shadow:0 2px 10px #0006}
 body:not(.cinema) .screen{box-shadow:0 1px 0 #ffffff0c,0 24px 52px -18px #0009,0 2px 24px -9px var(--wash)}
-body:not(.cinema) .words{
-  border-radius:14px;background:linear-gradient(to right,transparent,#09091820,transparent);
+.words{
+  --paper:color-mix(in srgb,var(--bg) 80%,#050510);
+  isolation:isolate;border-radius:14px;
+  background:
+    radial-gradient(ellipse 85% 43% at 100% 0%,color-mix(in srgb,var(--wash) 38%,transparent),transparent),
+    radial-gradient(ellipse 94% 36% at 0% 100%,color-mix(in srgb,var(--wash) 44%,transparent),transparent),
+    linear-gradient(160deg,color-mix(in srgb,var(--paper) 84%,transparent),var(--paper) 69%,color-mix(in srgb,var(--paper) 86%,transparent));
+  box-shadow:inset 0 1px #ffffff0d,inset 0 -1px #ffffff09
+}
+/* Only the outer margins show the illustration at full strength. Keep the
+   reading area dark regardless of where the user scrolls or seeks. */
+#lyricArt{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;
+  mask-image:
+    linear-gradient(to bottom,#000d,#0009 min(6%,20px),#0001 min(15%,43px),#0001 max(84%,100% - 48px),#0005 max(94%,100% - 24px),#000d),
+    linear-gradient(to right,#0005,transparent 22px,transparent calc(100% - 19px),#0004)
+}
+body:not(.cinema) #list{
+  padding-block:clamp(22px,3.5vh,33px);
+  mask-image:linear-gradient(transparent min(5%,22px),#000 min(15%,52px),#000 max(85%,100% - 52px),transparent max(95%,100% - 22px))
+}
+body:not(.cinema) .verse .word{text-wrap:balance}
+body:not(.motion) #lyricArt{display:none}
+.cinema .words{background:color-mix(in srgb,var(--paper) 60%,transparent);box-shadow:none}
+.cinema #lyricArt{opacity:.62}
+@media(forced-colors:active),(prefers-contrast:more){#lyricArt{display:none}}
+@media(min-aspect-ratio:13/10) and (aspect-ratio < 19/10) and (height > 520px){
+  .cinema .words{background:transparent}
+  .cinema #lyricArt{opacity:.38}
 }
 body:not(.cinema) .verse.current{
   background:linear-gradient(93deg,transparent 1%,var(--tint) 32%,transparent 99%)
 }
-body:not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#9795a5)}
+body:not(.cinema) .verse .bars{left:clamp(2px,.35vw,5px)}
+body:not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#a19fb0)}
 body:not(.cinema) .verse[data-song]{flex-wrap:wrap;row-gap:6px}
 body:not(.cinema) .verse[data-song]::before{
   content:attr(data-song);display:block;flex:0 0 100%;color:var(--foil);text-align:inherit;

@@ -1,5 +1,6 @@
 import {painter} from './artwork.js'
 import {drawMotif} from './motifs.js'
+import {lyricArt} from './lyric-art.js'
 
 // Line engravings in a 20-unit square. The same stamp marks the play
 // medallion, the moving position on the timeline and its smaller waypoints.
@@ -41,7 +42,7 @@ const tau=2*PI
 const ivory='#fff8e5'
 let design,views
 function setup(){
-  views=['headerArt','railArt','playArt','sleeveArt'].map(id=>document.getElementById(id))
+  views=['headerArt','railArt','playArt','sleeveArt','lyricArt'].map(id=>document.getElementById(id))
   const observer=new ResizeObserver(()=>{
     paintOrnaments(design.frame??0,design.progress,true)
   })
@@ -67,7 +68,7 @@ function draw(canvas,drawPart,t){
   d.c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
   d.c.clearRect(0,0,w,h)
   d.c.save()
-  drawPart(d,w,h,t)
+  drawPart(d,w,h,t,design)
   d.c.restore()
 }
 
@@ -75,7 +76,7 @@ function draw(canvas,drawPart,t){
 // range input still updates its position when animation is disabled.
 export function paintOrnaments(frame,progress=design?.progress,resized=false){
   if(!design)return
-  const [header,rail,play,sleeve]=views
+  const [header,rail,play,sleeve,lyrics]=views
   const redraw=resized||frame!==design.frame
   const moved=design.progress!==progress
   design.progress=progress
@@ -86,6 +87,12 @@ export function paintOrnaments(frame,progress=design?.progress,resized=false){
     draw(header,panorama,t)
     draw(play,medallion,t)
     draw(sleeve,medallion,t)
+    // The softer movement behind the text needs fewer frames than the controls.
+    const lyricFrame=Math.floor(frame/2)
+    if(resized||design.lyricFrame!==lyricFrame){
+      design.lyricFrame=lyricFrame
+      draw(lyrics,lyricArt,lyricFrame/10)
+    }
   }
   if(redraw||moved)draw(rail,timeline,t)
 }
