@@ -118,14 +118,26 @@ test('release titles retain search aliases and theme mappings',()=>{
   }
 })
 
-test('every 2021–2026 track has a dedicated scene across all versions',()=>{
-  const recent=albums.filter(a=>a.year>=2021&&a.year<=2026).flatMap(a=>a.tracks)
+test('every 2014–2026 track has a dedicated scene across all versions',()=>{
+  const recent=albums.filter(a=>a.year>=2014&&a.year<=2026).flatMap(a=>a.tracks)
   assert.deepEqual(new Set(Object.keys(scenes)),new Set(recent.map(t=>t.slug)))
   const marks=recent.map(t=>scenes[t.slug].mark)
   assert.ok(marks.every(Boolean))
   assert.equal(new Set(marks).size,recent.length)
   for(const track of recent)for(const version of track.versions){
     assert.equal(scenes[videoIndex.get(version.id).track.slug],scenes[track.slug])
+  }
+})
+
+test('2014–2020 engravings are unique and match their album artwork',()=>{
+  const glyphs=new Set()
+  for(const album of albums.filter(a=>a.year>=2014&&a.year<=2020)){
+    for(const track of album.tracks){
+      const {style,glyph}=scenes[track.slug]
+      assert.equal(style,themeFor(album).scene,track.slug)
+      assert.ok(glyph&&!glyphs.has(glyph),track.slug)
+      glyphs.add(glyph)
+    }
   }
 })
 

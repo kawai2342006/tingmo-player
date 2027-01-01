@@ -112,6 +112,7 @@ body:not(.cinema) .verse.current{
 }
 body:not(.cinema) .verse .bars{left:clamp(2px,.35vw,5px)}
 body:not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#a19fb0)}
+body[data-mark^="archive-"]:not(.cinema) .verse.past{color:color-mix(in srgb,var(--mint) 13%,#afadbf)}
 body:not(.cinema) .verse[data-song]{flex-wrap:wrap;row-gap:6px}
 body:not(.cinema) .verse[data-song]::before{
   content:attr(data-song);display:block;flex:0 0 100%;color:var(--foil);text-align:inherit;
@@ -339,6 +340,13 @@ nav .albumLink svg,#library svg{width:19px;height:19px}
 }
 [data-track=lilac] #sleeveTitle{letter-spacing:.105em;padding-left:.105em}
 [data-scene=letters] #sleeveTitle,[data-scene=tide] #sleeveTitle,[data-scene=moon] #sleeveTitle{font-style:italic}
+[data-scene=poem] #sleeveTitle,[data-scene=sunset] #sleeveTitle{font-style:italic;letter-spacing:.012em}
+[data-scene=signal] #sleeveTitle{font:900 8.9cqw/1 "Arial Black",sans-serif;letter-spacing:.045em}
+[data-scene=signal] .sleeveArtist{font-family:Consolas,monospace}
+[data-scene=paint] #sleeveTitle{font-family:"Segoe UI Light","Segoe UI",sans-serif;font-weight:300}
+[data-scene=cat] #sleeveTitle{font-family:"Palatino Linotype",Palatino,Georgia,serif;font-weight:600}
+[data-scene=fern] #sleeveTitle,[data-scene=daisy] #sleeveTitle{font-family:"Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.008em}
+[data-scene=daisy] #sleeveTitle{font-style:italic}
 .sleevePlay{
   display:grid;place-items:center;width:clamp(43px,7.4cqw,92px);aspect-ratio:1;
   background:#21163845;border:1px solid #fff9;border-radius:50%;

@@ -1,6 +1,7 @@
-import {landscape,painter} from './artwork.js'
-import {drawMotif} from './motifs.js'
-import {setOrnaments,paintOrnaments} from './ornaments.js?v=21'
+import {archiveScenes} from './archive-scenes.js'
+import {landscape,painter} from './artwork.js?v=23'
+import {drawMotif} from './motifs.js?v=23'
+import {setOrnaments,paintOrnaments} from './ornaments.js?v=23'
 
 // Each track keeps the release's typeface and has its own light, materials,
 // animated subject and particle behaviour. Versions share the same slug.
@@ -8,6 +9,7 @@ function plate(style,colors,motion,mark){
   return {style,colors:colors.split(' ').map(hex=>'#'+hex),motion,mark}
 }
 export const scenes={
+  ...archiveScenes,
   'unknown-planet':plate('orbit','051328 1a4180 7deeff b4a1ff','cosmos','planet'),
   'dear-my-crazy-soulmate':plate('orbit','100e31 4e3692 f5a4fd 81dcff','glow','twins'),
   'bye-summer':plate('tide','052635 246080 ffab89 ffe2aa','foam','sail'),
@@ -49,7 +51,7 @@ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motio
 export function setScene(album,slug,theme){
   const body=document.body
   const banner=document.getElementById('sceneArt')
-  const scene=album?.year>=2021?scenes[slug]:null
+  const scene=album?.year>=2014?scenes[slug]:null
   banner.hidden=!scene
   const colors=scene?.colors??[theme.dark,theme.mid,theme.accent,theme.second]
   const [bg,wash,light,foil]=colors

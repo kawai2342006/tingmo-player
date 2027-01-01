@@ -1,4 +1,5 @@
-import {painter} from './artwork.js'
+import {archiveMargin} from './archive-decoration.js'
+import {painter} from './artwork.js?v=23'
 
 // The canvas is a sibling of the scrolling list. Compose from its edges,
 // leaving a clear centre for long lines and karaoke fills. All changes are
@@ -49,6 +50,7 @@ export function lyricArt(d,width,height,t,design){
   // The bottom of the page has a different silhouette for each material.
   group(0,h,0,1,()=>{
     glow(w*.08,-5,115,mid+'a6')
+    if(design.glyph&&!short)return archiveMargin(d,w,t,design)
     if(short||waves||floral||motion==='meter'||style==='pulse'){
       currents(d,w,t,colors,waves,short)
     }else if(sky){

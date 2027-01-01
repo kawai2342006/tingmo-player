@@ -1,6 +1,7 @@
-import {painter} from './artwork.js'
-import {drawMotif} from './motifs.js'
-import {lyricArt} from './lyric-art.js'
+import {archiveHeader,archiveRim,archiveRail} from './archive-decoration.js'
+import {painter} from './artwork.js?v=23'
+import {drawMotif} from './motifs.js?v=23'
+import {lyricArt} from './lyric-art.js?v=23'
 
 // Line engravings in a 20-unit square. The same stamp marks the play
 // medallion, the moving position on the timeline and its smaller waypoints.
@@ -54,7 +55,7 @@ function setup(){
 export function setOrnaments(scene,slug,seed){
   if(!views)setup()
   const mark=scene.mark??defaults[scene.motion]??'star'
-  design={...scene,slug,seed,mark,symbol:new Path2D(engravings[mark]),progress:0}
+  design={...scene,slug,seed,mark,symbol:new Path2D(scene.glyph??engravings[mark]),progress:0}
   document.body.dataset.mark=mark
 }
 
@@ -132,7 +133,8 @@ function panorama(d,w,h,t){
   const train=style==='lilac'||style==='rail'
   const sea=motion==='foam'
   const botanical=style==='poppy'||style==='spring'
-  if(train)railway(d,span,cx,t,compact)
+  if(design.glyph)archiveHeader(d,cx,t,design)
+  else if(train)railway(d,span,cx,t,compact)
   else if(sea)water(d,span,cx,t)
   else if(style==='orbit'||style==='moon'){
     for(let j=0;j<5;j++){
@@ -172,7 +174,7 @@ function panorama(d,w,h,t){
   if(botanical||style==='lilac')blossoms(d,cx,style==='lilac'?190:118)
   if(style&&style!=='lilac'){
     // The main subject is drawn as vector geometry at header scale.
-    const size=(sea||style==='rail'||style==='snow') ? .119 : .145
+    const size=design.glyph ? .133 : (sea||style==='rail'||style==='snow') ? .119 : .145
     const y=style==='moon'?267:style==='rail'?230:style==='spring'?195:325
     group(cx,36,0,compact?size*.82:size,()=>{
       c.translate(-855,-y)
@@ -289,7 +291,8 @@ function medallion(d,w,h,t){
     oval(0,0,32,32,null,mid+'79',.9)
     oval(0,0,31,31,null,ivory+'ab',.65)
   }
-  if(floral){
+  if(design.glyph)archiveRim(d,t,design,rim)
+  else if(floral){
     const n=mark==='lilac'?8:mark==='bud'?5:12
     for(let i=0;i<n;i++)group(0,0,turn+i*tau/n,1,()=>{
       path('M-13-33Q-9-44-4-44L0-42Q6-49 13-33Q0-37-13-33Z',light+'56',rim,.84)
@@ -341,7 +344,8 @@ function timeline(d,w,h,t){
   c.translate(0,h/2)
   rect(0,-1,w,2,light+'59')
   rect(0,-1.6,x,3.2,ink)
-  if(pulse){
+  if(design.glyph)archiveRail(d,w,x,t,design)
+  else if(pulse){
     for(let i=0;i<w;i+=3){
       const r=1+Math.abs(sin(i/22+t)*cos(i/35))*random()*10
       rect(i,-r,1.5,2*r,i<x?light:light+'88')

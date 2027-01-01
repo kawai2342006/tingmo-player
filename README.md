@@ -10,7 +10,7 @@
 - 專輯內按曲序連播，下一首採用歌庫排首位的版本。預設播完最後一首便停下。開啟「接播下一張專輯」會按歌庫由新到舊的順序繼續，到最後一張為止。設定會儲存在目前瀏覽器，單曲循環優先。
 - 「單曲循環」右邊的交叉箭頭可開啟專輯內隨機播放。由目前這首開始，其餘歌曲各播一次。開啟接播時，下一張專輯亦會隨機排列。切換同一首歌的影片版本會保留次序，手動另選歌曲或重新載入頁面就從該曲重新排起。
 - 播放器會列出「上一首」和「下一首」，隨機播放時跟隨當前次序。手動切歌可跨專輯，在《Killing Voice》可切換章節。「上一句」「下一句」或 ↑ ↓ 按歌詞時間跳句，← → 前後跳 5 秒。
-- 2026–2021 共 7 組、30 首，每首有獨立插畫。播放後原位顯示 YouTube，置頂欄、播放鍵、進度條及[歌詞背景](lyric-art.js)跟隨影片時間。波紋按鈕可關閉動效。系統設定減少動態時，歌詞背景會保持靜止。高對比模式下會隱藏歌詞裝飾。
+- 2026–2014 共 14 組、69 首，每首有獨立插畫。播放後原位顯示 YouTube，置頂欄、播放鍵、進度條及[歌詞背景](lyric-art.js)跟隨影片時間。波紋按鈕可關閉動效。系統設定減少動態時，歌詞背景會保持靜止。高對比模式下會隱藏歌詞裝飾。
 - 專輯顯示英文名稱，可用原有中文名稱搜尋。桌面預設左右排列，窄屏會自動調整。需要備份時可在歌詞旁的「⋯」選擇「匯出 LRC」。
 
 ## 前情提要
@@ -59,6 +59,7 @@
 | 主頁與劇院模式 | [index.html](index.html)、[app.js](app.js)、[style.css](style.css)、[stage.css](stage.css)、[finish.css](finish.css) | CSS 按此順序載入。切換劇院模式沿用同一 iframe，保持影片及當前句可見 |
 | 專輯、曲目、影片版本 | [catalog.js](catalog.js)、[archive.js](archive.js) | 新舊專輯分開整理。共用錄音沿用相同作品物件，保留版本排序及片段起點 |
 | 曲序和連播 | [sequence.js](sequence.js)、[player.js](player.js)、`app.js` 的 `changeTrack()` | 按正在播放的專輯計算曲序。搜尋與瀏覽其他專輯不會改動播放順序，接播沿用現有 iframe |
+| 2020–2014 插畫 | [archive-scenes.js](archive-scenes.js)、[archive-motifs.js](archive-motifs.js)、[archive-decoration.js](archive-decoration.js) | 逐曲配色、圖章與插畫，專輯共用邊飾與材質 |
 | 專輯風格與動效 | [albums.js](albums.js)、[scenes.js](scenes.js)、[artwork.js](artwork.js)、[motifs.js](motifs.js)、[ornaments.js](ornaments.js)、[player.css](player.css) | 專輯決定字體，歌曲的 `slug` 決定色調、佈景、動態主體及控制鍵紋飾。所有動畫共用媒體時鐘 |
 | YouTube 控制與來源 | [player.js](player.js)、[compare.js](compare.js) | 使用真實網頁來源。保留重試、替代版本、原片連結及本機對照 |
 | 預存歌庫、版本預校 | [access.js](access.js)、[offline.js](offline.js)、[renditions.js](renditions.js)、[version-cues.js](version-cues.js) | 影片可使用逐句起止時間或分段偏移。核對首末行時間和行數，避免對新錄音沿用舊預校 |
