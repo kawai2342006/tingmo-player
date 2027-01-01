@@ -1,8 +1,5 @@
-// Local maintenance only. Supply file paths, never the literal key or a share URL.
-import {readFileSync, writeFileSync, realpathSync} from 'node:fs'
-import {fileURLToPath} from 'node:url'
-import {isAbsolute, relative, resolve, sep} from 'node:path'
-import {randomBytes, createCipheriv, createDecipheriv} from 'node:crypto'
+// Read-only catalogue and timing checks. Run from a local clone with Node 24.
+import {readFileSync} from 'node:fs'
 import {deepStrictEqual, ok} from 'node:assert/strict'
 import {tracks, albums, physicalId} from './catalog.js'
 import {songKey, materialise} from './offline.js'
@@ -10,34 +7,6 @@ import {keepOriginal} from './language.js'
 import {concertId, concertLength, chapters} from './medley.js'
 import {activeAt} from './core.js'
 
-const root=realpathSync(fileURLToPath(new URL('.',import.meta.url)))
-const path=resolve(root,'library.bin')
-const [op,keyFile,dataFile]=process.argv.slice(2)
-if(!['check','pack','unpack'].includes(op)||!keyFile||(op!=='check'&&!dataFile)){
-  console.error('Usage: node library-tools.mjs check|pack|unpack <key-file> [external-json-file]')
-  process.exit(2)
-}
-function outside(file,creating=false){
-  const f=creating?resolve(realpathSync(resolve(file,'..')),file.split(sep).at(-1)):realpathSync(file)
-  const rel=relative(root,f)
-  ok(isAbsolute(rel)||rel.startsWith('..'+sep),'Keep the key and plaintext JSON outside the repository')
-  return f
-}
-const token=readFileSync(outside(keyFile),'utf8').trim()
-const key=Buffer.from(token,'base64url')
-ok(key.length===32&&key.toString('base64url')===token,'Expected a 32-byte base64url key')
-function open(bytes){
-  const d=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12))
-  d.setAuthTag(bytes.subarray(-16))
-  return Buffer.concat([d.update(bytes.subarray(12,-16)),d.final()])
-}
-function seal(data){
-  const iv=randomBytes(12)
-  const c=createCipheriv('aes-256-gcm',key,iv)
-  const sealed=Buffer.concat([iv,c.update(data),c.final(),c.getAuthTag()])
-  ok(open(sealed).equals(data),'Round-trip failed')
-  return sealed
-}
 function verify(data){
   const versions=tracks.flatMap(t=>t.versions.map(v=>v.id))
   const keys=[...versions,concertId].map(songKey)
@@ -78,17 +47,10 @@ function verify(data){
   }
   console.log({albums:albums.length,tracks:tracks.length,versions:versions.length,videos:new Set(versions.map(physicalId)).size,chapters:chapters.length,records:data.length,lines,kept,beats})
 }
-const plaintext=op==='pack'?readFileSync(outside(dataFile)):open(readFileSync(path))
-const records=JSON.parse(plaintext)
+const records=JSON.parse(readFileSync(new URL('./library.json',import.meta.url),'utf8'))
 verify(records)
-if(op==='check'&&dataFile){
-  const expected=JSON.parse(readFileSync(outside(dataFile),'utf8'))
-  ok(JSON.stringify(records)===JSON.stringify(expected),'Source snapshot differs')
+if(process.argv[2]){
+  const source=JSON.parse(readFileSync(process.argv[2],'utf8'))
+  ok(JSON.stringify(records)===JSON.stringify(source),'Source snapshot differs')
   console.log('Matches source snapshot.')
-}
-if(op==='unpack')writeFileSync(outside(dataFile,true),JSON.stringify(records,null,2)+'\n',{mode:0o600,flag:'wx'})
-if(op==='pack'){
-  // Refuse to overwrite a library belonging to another key.
-  open(readFileSync(path))
-  writeFileSync(path,seal(Buffer.from(JSON.stringify(records))))
 }

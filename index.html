@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="stage.css">
   <link rel="stylesheet" href="finish.css">
-  <script src="app.js?v=17" type="module"></script>
+  <script src="app.js?v=18" type="module"></script>
 </head>
 <body>
 <div id="atmosphere" aria-hidden="true"><div id="silk"></div><svg class="soundField" viewBox="0 0 1440 750" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lightInk" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="var(--mint)"/><stop offset=".54" stop-color="var(--foil)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs><g stroke="url(#lightInk)" fill="none" stroke-width=".67" id="overtone"></g></svg><div id="floaters"></div></div>
@@ -100,7 +100,6 @@
     </div>
     <div id="lookup" class="lookup" hidden>
       <span id="statusText" role="status"></span>
-      <button id="openLyrics" hidden aria-haspopup="dialog">開啟預存歌詞</button>
       <a id="recordLink" target="_blank" rel="noopener" title="查看歌詞來源" hidden>來源</a>
       <button id="langSwitch" hidden>原文</button>
       <button id="runAuto" hidden>重試</button>
@@ -249,11 +248,11 @@
     <p>每張專輯有獨立插畫、字型與填色。按專輯名旁的波紋圖示，可開關背景動效。裝置設定為減少動態效果時，背景會保持靜止。</p>
     <h3>同步歌庫與唱 K 模式</h3>
     <p>2008 至 2020 年的專輯按參考站編排，重複收錄的相同錄音共用歌詞。優先提供正式音源。《Truth》和《Uaena Song》沿用參考站的非官方影片。少數現場版為節錄，未必唱足整首。長片頭會先跳至歌曲開始前。</p>
-    <p>在本機版或透過完整分享連結開啟時，有「已預存」標記的歌曲會載入譯詞和時間碼。標有「繁中重譯」的歌詞由 ChatGPT 參照全曲的韓文或日文原詞，按上下文重新翻譯。整句英文保留原唱用字，混合語句會按語意翻譯，部分英文片語沿用原文。按「原文」即可對照。切換影片版本時會保留各自的微調。自行編輯或打點的歌詞優先顯示，只有你使用的瀏覽器可以讀取。</p>
+    <p>「已預存」歌曲會直接載入繁中譯詞、原文和時間碼，無須等待翻譯。標有「繁中重譯」的歌詞由 ChatGPT 參照全曲的韓文或日文原詞，按上下文重新翻譯。整句英文保留原唱用字，混合語句會按語意翻譯，部分英文片語沿用原文。按「原文」即可對照。切換影片版本時會保留各自的微調。自行編輯或打點的歌詞優先顯示，只有你使用的瀏覽器可以讀取。</p>
     <p>按「唱 K」可切換逐字填色和整句亮起。有逐詞時間碼時，英文會按對應詞語填色，中文則按原唱節奏分配。只有逐句時間或字詞數量不吻合時，按該句的時間和字寬推算。暫停、拖動或改變速度，顏色會跟着播放位置更新。</p>
     <section id="localPlayback" hidden>
       <h3>播放與分享</h3>
-      <p id="accessHelp">一般連結只開啟播放器和歌單。可直接用完整連結進入，或按「開啟預存歌詞」貼上連結或選取連結文字檔。任何取得完整連結的人都可讀取、複製或轉發整個預存歌庫。重新整理後請用原連結再次開啟。</p>
+      <p id="accessHelp">歌庫已公開。按「分享歌曲」複製網址，朋友開啟後即可看到預存歌詞。可選擇從目前位置開始。個人編輯、收藏和微調只留在自己的瀏覽器。</p>
       <p id="compareHelp" hidden>本機對照會用同一首歌，比較 localhost 和 127.0.0.1 兩種網址。請依次測試，暫停目前的播放後再開始。兩個網址的收藏和微調各自儲存。</p>
       <label class="preference"><input type="checkbox" id="standardPlayer"> 使用標準 YouTube 播放器</label>
       <p>預設使用加強私隱模式。標準模式會連到 youtube.com，可能使用 Cookie 和個人化功能。更改設定會重新載入影片。</p>
@@ -289,7 +288,7 @@
     <h3>示範及資料來源</h3>
     <p>《海風來信》為原創示範。IU 部分影片的參考時間取自 <a href="https://iu-fanchant.pages.dev/song/lilac#v=0" target="_blank" rel="noopener">IU 應援練起來</a> 的公開演唱標記，多為整秒估算，已略去純應援段。預覽的尾奏起點為估算，私人歌庫的繁中重譯沿用原有時間碼，主要來自 LRCLIB。</p>
     <p>《Uaena Song》的韓文分行來自 <a href="https://imchosun.blogspot.com/2013/01/lyric-iu-uaena-song.html" target="_blank" rel="noopener">Im Cho Sun</a>，18 個時間點按參考站編排。</p>
-    <p>影片、封面及標題由 YouTube 提供。播放器會優先要求繁體中文字幕，能否顯示視乎影片。下方同步歌詞獨立搜尋，並無下載 YouTube 字幕。個人修改及校準只存在本瀏覽器，清除資料前可匯出 LRC。</p>
+    <p>影片、封面及標題由 YouTube 提供。播放器會優先要求繁體中文字幕，能否顯示視乎影片。下方的同步歌詞會優先讀取公開歌庫，與 YouTube 字幕分開處理。個人修改及校準只存在本瀏覽器，清除資料前可匯出 LRC。</p>
     <p>「歷年專輯」上方的《Killing Voice》有 13 個章節。按「選曲」或劇院的歌詞清單圖示可跳段。時間按原片字幕及演唱段落估算，說話時段會暫停填色。聽到該段首句時按「一鍵校準」，只會校正該首歌。</p>
   </div>
 </dialog>
@@ -299,23 +298,10 @@
   <div id="lineError" role="alert" class="error" hidden></div>
   <div class="dialogfoot"><button type="button" class="outline" id="now">目前時間</button><button class="primary">套用</button></div></form>
 </dialog>
-<dialog id="unlockPanel" class="mini" aria-labelledby="unlockTitle">
-  <div class="dialoghead"><h2 id="unlockTitle">開啟預存歌詞</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>
-  <p>貼上完整分享連結，或選取收到的連結文字檔。開啟後會保留目前歌曲及播放位置，轉歌時亦可看歌詞。</p>
-  <form id="unlockForm" autocomplete="off">
-    <label>聽墨分享連結<input id="unlockLink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="連結須包括 #k= 及後面的內容" maxlength="2500" autofocus></label>
-    <p>或選取連結檔案（只在此裝置讀取）</p>
-    <input type="file" accept=".txt,text/plain" id="linkFile" aria-label="選取連結文字檔">
-    <p id="linkError" role="alert" class="error" hidden></p>
-    <div class="dialogfoot"><button type="submit" class="primary">載入歌庫</button></div>
-  </form>
-  <p>一般網址只提供播放器和歌單。請妥善保存原連結，重新整理後需再次開啟。</p>
-</dialog>
 <dialog id="sharePanel" class="mini" aria-labelledby="shareTitle">
   <div class="dialoghead"><h2 id="shareTitle">分享這首歌</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>
   <p id="shareTrack"></p>
   <label class="preference"><input type="checkbox" id="sharePosition"> 從目前位置播放</label>
-  <label class="preference" id="shareWordsRow"><input type="checkbox" id="shareWords"> 包括整個預存歌庫</label>
   <p id="shareDetails"></p>
   <input id="shareAddress" aria-label="分享網址" type="text" readonly autocomplete="off" spellcheck="false">
   <div class="dialogfoot"><button id="copyAddress" class="primary">複製連結</button></div>
