@@ -1,46 +1,47 @@
 import {landscape,painter} from './artwork.js'
 import {drawMotif} from './motifs.js'
+import {setOrnaments,paintOrnaments} from './ornaments.js'
 
 // Each track keeps the release's typeface and has its own light, materials,
 // animated subject and particle behaviour. Versions share the same slug.
-function plate(style,colors,motion){
-  return {style,colors:colors.split(' ').map(hex=>'#'+hex),motion}
+function plate(style,colors,motion,mark){
+  return {style,colors:colors.split(' ').map(hex=>'#'+hex),motion,mark}
 }
 export const scenes={
-  'unknown-planet':plate('orbit','051328 1a4180 7deeff b4a1ff','cosmos'),
-  'dear-my-crazy-soulmate':plate('orbit','100e31 4e3692 f5a4fd 81dcff','glow'),
-  'bye-summer':plate('tide','052635 246080 ffab89 ffe2aa','foam'),
+  'unknown-planet':plate('orbit','051328 1a4180 7deeff b4a1ff','cosmos','planet'),
+  'dear-my-crazy-soulmate':plate('orbit','100e31 4e3692 f5a4fd 81dcff','glow','twins'),
+  'bye-summer':plate('tide','052635 246080 ffab89 ffe2aa','foam','sail'),
 
-  'red-sneakers':plate('poppy','220d18 8e2035 ff7269 ffe0af','petal'),
-  'never-ending-story':plate('poppy','1c1120 613142 dfa3ba ffde98','glow'),
-  'october-4th':plate('poppy','291414 84402c ff946d ffe3a4','leaf'),
-  'last-scene':plate('poppy','100e1b 49263d f48d84 f8d7b8','paper'),
-  beauty:plate('poppy','210f19 8c3856 ffa8b3 ffe0c2','petal'),
-  'square-dream':plate('poppy','151525 6d3d54 ff947b bce7d9','confetti'),
+  'red-sneakers':plate('poppy','220d18 8e2035 ff7269 ffe0af','petal','bow'),
+  'never-ending-story':plate('poppy','1c1120 613142 dfa3ba ffde98','glow','book'),
+  'october-4th':plate('poppy','291414 84402c ff946d ffe3a4','leaf','maple'),
+  'last-scene':plate('poppy','100e1b 49263d f48d84 f8d7b8','paper','film'),
+  beauty:plate('poppy','210f19 8c3856 ffa8b3 ffe0c2','petal','rose'),
+  'square-dream':plate('poppy','151525 6d3d54 ff947b bce7d9','confetti','tile'),
 
-  shopper:plate('velvet','220811 9b1630 ff747b ffd48c','confetti'),
-  holssi:plate('velvet','1b0c20 672042 ff9cac ffe6b9','snow'),
-  shh:plate('velvet','100912 491125 e48098 ffbd8e','glow'),
-  'love-wins-all':plate('velvet','1b121d 763441 ffc2bd ffe2b2','cosmos'),
-  'i-stan-u':plate('velvet','210611 82102e ff929e ffda79','meter'),
+  shopper:plate('velvet','220811 9b1630 ff747b ffd48c','confetti','gem'),
+  holssi:plate('velvet','1b0c20 672042 ff9cac ffe6b9','snow','seed'),
+  shh:plate('velvet','100912 491125 e48098 ffbd8e','glow','feather'),
+  'love-wins-all':plate('velvet','1b121d 763441 ffc2bd ffe2b2','cosmos','heart'),
+  'i-stan-u':plate('velvet','210611 82102e ff929e ffda79','meter','crown'),
 
-  drama:plate('paper','211218 78372e f5aa76 ffe1ae','confetti'),
-  'next-stop':plate('rail','0d1826 2d475c d59481 ffdfa2','paper'),
-  'winter-sleep':plate('snow','0b1728 3b526c bbd5ef fde2bf','snow'),
-  you:plate('paper','151825 665368 fbc2b6 ffe4cc','glow'),
-  'love-letter':plate('paper','211419 704534 f1b494 ffd99f','paper'),
-  'strawberry-moon':plate('moon','140f36 623b8a ff90bc ffe4ac','cosmos'),
+  drama:plate('paper','211218 78372e f5aa76 ffe1ae','confetti','mask'),
+  'next-stop':plate('rail','0d1826 2d475c d59481 ffdfa2','paper','clock'),
+  'winter-sleep':plate('snow','0b1728 3b526c bbd5ef fde2bf','snow','crystal'),
+  you:plate('paper','151825 665368 fbc2b6 ffe4cc','glow','wings'),
+  'love-letter':plate('paper','211419 704534 f1b494 ffd99f','paper','seal'),
+  'strawberry-moon':plate('moon','140f36 623b8a ff90bc ffe4ac','cosmos','moon'),
 
-  lilac:plate('lilac','161031 6751a0 e6a4dd ffd4b0','petal'),
-  flu:plate('pulse','1b1034 833b86 ff88c3 bbecff','meter'),
-  coin:plate('velvet','1a102a 633579 d394ed ffcd79','confetti'),
-  'hi-spring-bye':plate('spring','27163c 785e9c f7b8d3 ffe4c7','petal'),
-  celebrity:plate('orbit','0a1031 404597 c5abff ffe4bb','cosmos'),
-  troll:plate('pulse','190f36 704390 ff9fba 97e5ec','paint'),
-  'empty-cup':plate('paper','160f24 4e345e c194cf f6d3b7','glow'),
-  'my-sea':plate('sea','08162c 354f91 b0a0eb fde4e3','foam'),
-  'ah-puh':plate('pulse','071b37 226e9c 8de9ea e9b1ff','foam'),
-  epilogue:plate('paper','20132c 63446b eaa2ca ffe0ac','paper')
+  lilac:plate('lilac','161031 6751a0 e6a4dd ffd4b0','petal','lilac'),
+  flu:plate('pulse','1b1034 833b86 ff88c3 bbecff','meter','pulse'),
+  coin:plate('velvet','1a102a 633579 d394ed ffcd79','confetti','token'),
+  'hi-spring-bye':plate('spring','27163c 785e9c f7b8d3 ffe4c7','petal','bud'),
+  celebrity:plate('orbit','0a1031 404597 c5abff ffe4bb','cosmos','star'),
+  troll:plate('pulse','190f36 704390 ff9fba 97e5ec','paint','cassette'),
+  'empty-cup':plate('paper','160f24 4e345e c194cf f6d3b7','glow','cup'),
+  'my-sea':plate('sea','08162c 354f91 b0a0eb fde4e3','foam','wave'),
+  'ah-puh':plate('pulse','071b37 226e9c 8de9ea e9b1ff','foam','fluke'),
+  epilogue:plate('paper','20132c 63446b eaa2ca ffe0ac','paper','note')
 }
 
 let current
@@ -48,12 +49,15 @@ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motio
 export function setScene(album,slug,theme){
   const body=document.body
   const banner=document.getElementById('sceneArt')
-  const scene=album?.year>=2021&&scenes[slug]
+  const scene=album?.year>=2021?scenes[slug]:null
   banner.hidden=!scene
   const colors=scene?.colors??[theme.dark,theme.mid,theme.accent,theme.second]
   const [bg,wash,light,foil]=colors
   const mint=scene?'color-mix(in srgb,'+light+' 56%,'+theme.accent+')':light
   for(const [key,value] of Object.entries({bg,wash,mint,foil}))body.style.setProperty('--'+key,value)
+  const key=slug??theme.scene
+  const seed=Array.from(key).reduce((s,ch)=>Math.imul(s,31)+ch.charCodeAt(0),0)
+  setOrnaments(scene??{colors,motion:theme.motion},key,seed)
   if(!scene){
     delete body.dataset.track
     current=null
@@ -62,7 +66,6 @@ export function setScene(album,slug,theme){
   body.dataset.track=slug
   body.dataset.motion=scene.motion
   if(current?.slug===slug)return
-  const seed=Array.from(slug).reduce((s,ch)=>Math.imul(s,31)+ch.charCodeAt(0),0)
   const base=document.createElement('canvas')
   base.width=1600
   base.height=900
@@ -105,12 +108,12 @@ function drawFrame(canvas,time){
   })
 }
 
-export function paintScene(ms){
-  if(!current)return
-  const {banner,echo}=current
+export function paintScene(ms,progress){
   const animate=document.body.classList.contains('motion')&&!reduced.matches
   const frame=animate?Math.floor(ms/50):0
-  if(frame===current.frame)return
+  paintOrnaments(frame,progress)
+  if(!current||frame===current.frame)return
+  const {banner,echo}=current
   current.frame=frame
   drawFrame(banner,frame/20)
   echo.drawImage(banner,0,0)

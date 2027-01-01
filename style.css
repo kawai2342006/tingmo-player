@@ -16,7 +16,7 @@ i svg{height:1.25rem;width:1.25rem;display:block;fill:none;stroke:currentColor;s
 .shell{width:min(89%,1280px);margin-inline:auto}
 header{border-bottom:1px solid #e0efff14;background:#080e1773}
 .top{height:94px}
-.brand,.inline,nav,.soft,.track,.player,.titleline,.times,.transport,.actions,.lyrics,.lyricsHead,h2,.under,.delayLabel,.stepper,.adjust,.follow,footer,.shortcuts,.footActions,.size,.dialoghead,.tabs,.dialogfoot,.song,.code{display:flex;align-items:center}
+.brand,.inline,nav,.soft,.track,.player,.titleline,.times,.transport,.actions,.lyrics,.lyricsHead,h2,.under,.delayLabel,.stepper,.adjust,.follow,footer,.shortcuts,.size,.dialoghead,.tabs,.dialogfoot,.song,.code{display:flex;align-items:center}
 .brand{width:fit-content;gap:12px;text-decoration:none;color:white;white-space:nowrap;font-size:1.52rem;letter-spacing:.09em;font-weight:750}
 .brand img{width:36px;height:36px}
 
@@ -120,18 +120,10 @@ h2 svg{width:24px;height:24px}
 .follow[aria-checked=true] span{background:var(--mint)}
 .follow[aria-checked=true] span:before{background:#102627;transform:translateX(16px)}
 footer{border-top:1px solid var(--line);min-height:86px;justify-content:space-between;gap:20px;color:var(--subtle);font-size:.875rem}
-.shortcuts,.footActions{gap:22px}
+.shortcuts{gap:22px}
 .shortcuts span{display:flex;align-items:center;gap:8px;white-space:nowrap}
 kbd{border:1px solid #ffffff26;padding:1px 7px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;min-height:23px;line-height:1.35;font:inherit;font-size:.8rem;color:#b4c0d1;background:#ffffff05}
 kbd+kbd{margin-left:-4px}
-.footActions button{font-size:.895rem;gap:8px;color:#aab5c7}
-.footActions button:hover{color:var(--mint)}
-.footActions svg{width:18px;height:18px}
-.divider{height:16px;width:1px;background:var(--line)}
-main.stacked{width:min(92%,750px);display:flex;flex-direction:column;gap:38px}
-.stacked .words{height:min(57svh,490px);flex:auto}
-.stacked .verse{justify-content:center;text-align:center}
-.stacked .verse .word{transform-origin:center}
 #empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:8px}
 .emptySymbol{color:var(--mint);background:#70f7d512;border:1px solid #71ffe224;padding:16px;border-radius:22px;display:flex}
 .emptySymbol svg{width:32px;height:32px}
@@ -192,27 +184,27 @@ textarea{resize:vertical;min-height:118px;height:clamp(160px,29svh,320px);line-h
 }
 @media(max-width:1120px){
  .shell{width:92%}.lyricsHead h2{font-size:1.18rem}main.shell{gap:4.7vw;grid-template-columns:1.08fr 1fr}
- .actions{gap:10px}.play{width:60px;height:60px}.adjust{gap:9px}.delayLabel i{display:none}.follow{gap:6px}.shortcuts,.footActions{gap:14px}
+ .actions{gap:10px}.play{width:60px;height:60px}.adjust{gap:9px}.delayLabel i{display:none}.follow{gap:6px}.shortcuts{gap:14px}
 }
 @media(max-width:900px){
- .shell,main.shell.stacked{width:min(92%,660px)}
+ .shell{width:min(92%,660px)}
  .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 9px;padding:14px 0 17px;height:auto}
  .brand{font-size:1.3rem;gap:8px}.brand img{width:31px;height:31px}
  nav{gap:16px}#library{font-size:.945rem}
- main.shell,main.shell.stacked{display:flex;flex-direction:column;gap:30px;padding-block:25px 26px}
+ main.shell{display:flex;flex-direction:column;gap:30px;padding-block:25px 26px}
  .screen{border-radius:15px}.track{margin-top:18px}.titleline{gap:10px}h1{font-size:1.46rem}#artist{margin-top:3px;font-size:.94rem}
  .timeline{margin-top:10px}.times{font-size:.83rem;margin-top:0}.transport{margin-top:0}.actions{gap:clamp(10px,3vw,22px)}.play{height:57px;width:57px}
  .lyricsHead{min-height:36px}.lyricsHead h2{font-size:1.13rem;gap:8px}
- .lyricsHead h2 svg{width:21px}.words,.stacked .words{flex:none;height:clamp(280px,43svh,440px);margin:10px 0}
- .verse,.stacked .verse{justify-content:center;text-align:center;font-size:calc(1.25rem*var(--scale));padding:12px 10px}
+ .lyricsHead h2 svg{width:21px}.words{flex:none;height:clamp(280px,43svh,440px);margin:10px 0}
+ .verse{justify-content:center;text-align:center;font-size:calc(1.25rem*var(--scale));padding:12px 10px}
  .verse .word{transform-origin:center}.verse.current .word{transform:scale(1.1)}.bars{left:4px;width:17px;gap:2px}
  .under{min-height:55px;padding-top:16px}.delayLabel i{display:inline-flex}
  footer{min-height:64px;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
- .shortcuts,.divider,#layout{display:none}
+ footer{display:none}
 }
 @media(max-width:520px){
  .top{padding-top:9px;padding-bottom:13px;gap:8px}
- main.shell,main.shell.stacked{padding-block:18px;gap:23px}
+ main.shell{padding-block:18px;gap:23px}
  .screen{border-radius:13px}.track{margin-top:13px}.titleline{gap:9px}h1{font-size:1.32rem}
  #artist{font-size:.875rem}.timeline{margin-top:6px}.times{font-size:.8rem}.transport{margin-top:-3px}.actions{gap:6px}
  .actions .iconbtn{width:36px;height:37px}.actions .iconbtn svg{width:22px;height:22px}.actions .skip svg{width:19px;height:19px}
@@ -221,7 +213,7 @@ textarea{resize:vertical;min-height:118px;height:clamp(160px,29svh,320px);line-h
  #normalActions{gap:5px}
  .delayLabel i{display:none}.delayLabel,.follow{font-size:.875rem}.adjust{gap:8px}.stepper button{min-width:33px;height:34px}#delta{min-width:55px;padding:0;font-size:.87rem}
  .follow span{width:34px;height:20px}.follow span:before{height:14px;width:14px}.follow[aria-checked=true] span:before{transform:translateX(14px)}
- .verse,.stacked .verse{font-size:calc(1.13rem*var(--scale));padding:11px 6px}.verse .cue{display:none}
+ .verse{font-size:calc(1.13rem*var(--scale));padding:11px 6px}.verse .cue{display:none}
  .under{gap:4px}dialog{padding:18px}.tabs{gap:16px}.tabs button{font-size:.9rem}.songPick img,.songIcon{width:52px;height:40px}
  .song{gap:4px;padding:10px 0}.song .songPick{gap:9px}.dialoghead{margin-bottom:12px}
  #empty .inline{gap:8px}#empty button{padding-inline:11px}#empty p{font-size:.9rem}

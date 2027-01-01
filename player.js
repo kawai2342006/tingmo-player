@@ -160,6 +160,9 @@ export class Player {
           clearTimeout(this.slow)
           if(this.errorCode==null)$('playNotice').hidden=true
           $('loading').hidden=true
+          // The embed URL accepts only whole seconds. Restore the fractional
+          // lyric cue when the first jump starts the player from the cover.
+          if(autoplay&&this.errorCode==null&&!Number.isInteger(start))this.yt.seekTo(start,true)
           this.events.tick()
           if(autoplay&&this.errorCode==null)this.play()
         }),

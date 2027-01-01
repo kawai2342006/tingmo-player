@@ -12,14 +12,14 @@ const clip=(id,start)=>live(id,start,'Live Clip')
 const songVideo=(id,start)=>({id,kind:'lyrics',label:'歌詞影片',start,channel:'IU Official'})
 const audioFirst=(track)=>{track.versions.unshift(track.versions.pop());return track}
 export const albums=[
-  album(2026,'Unknown Person','KHqDMwHpdy8',[
+  album(2026,'Unknown Planet','KHqDMwHpdy8',[
     song('Unknown Planet','이 별로부터','unknown-planet','KHqDMwHpdy8',[mv('nP1xjFX86Po',31.1),clip('ezRoEK2ttw0',30)]),
     song('Dear my crazy soulmate','','dear-my-crazy-soulmate','IHIt9S2DWcQ',[mv('RdUV9Ms5GM4',52.8),clip('3RwRrxiG5j4',12.1)])
   ]),
   album(2025,'Bye, Summer','AlNEtjBX1wU',[
     song('Bye, Summer','바이, 썸머','bye-summer','AlNEtjBX1wU',[songVideo('Hsuy_xzPyWQ',23.5),live('pDvBiB1waBk',49.7)],['Bye Summer'])
   ]),
-  album(2025,'花書籤三','CY9NrL3Szvg',[
+  album(2025,'A Flower Bookmark 3','CY9NrL3Szvg',[
     song('Red Sneakers','빨간 운동화','red-sneakers','CY9NrL3Szvg'),
     song('Never Ending Story','','never-ending-story','SkDtXB_3nFI',[mv('6J9ixwhDYSM',30.5)]),
     song('October 4th','10월 4일','october-4th','ULhVF6UeRtA',[],['October 4']),
@@ -34,7 +34,7 @@ export const albums=[
     song('Love wins all','','love-wins-all','Wu5FY8J6P8Q',[mv('JleoAppaxi0',55.9),live('-_14Lhw0y1A',24.7,'安可場'),live('ax1csKKQnns',28.4,'首爾場')]),
     audioFirst(song('I stan U','관객이 될게','i-stan-u','_ZfT3M6ZKEM',[live('O-1FpjPP6_c',4.3)]))
   ]),
-  album(2021,'碎片集','AkugjXUj5sM',[
+  album(2021,'Pieces','AkugjXUj5sM',[
     song('Drama','드라마','drama','AkugjXUj5sM'),
     song('Next Stop','정거장','next-stop','bJYW68ogcaA',[],['Station']),
     audioFirst(song('Winter Sleep','겨울잠','winter-sleep','FXfvbMEWkhk',[live('SmQhRHS9-YA',4.7)],['Winter Slumber'])),
@@ -58,6 +58,19 @@ export const albums=[
   ]),
   ...archiveAlbums
 ]
+// Keep saved release selections and searches working across title changes.
+const releaseAliases={
+  'Unknown Planet': ['Unknown Person'],
+  'A Flower Bookmark 3': ['花書籤三','A flower bookmark, Pt. 3'],
+  'Pieces': ['碎片集'],
+  'A Flower Bookmark 2': ['花書籤二','A flower bookmark, Pt. 2'],
+  'A Flower Bookmark': ['花書籤'],
+  'The Spring of Twenty': ['二十歲的春天'],
+  'Aishiteru (Live)': ['愛してる (Live)'],
+  'Ice Flower': ['얼음꽃'],
+  'Nagging': ['잔소리']
+}
+for(const release of albums)release.aliases=releaseAliases[release.name]??[]
 export const videoIndex=new Map()
 export const tracks=[...new Set(albums.flatMap(a=>a.tracks))]
 export const trackAlbums=new Map(tracks.map(t=>[t,albums.filter(a=>a.tracks.includes(t))]))

@@ -41,7 +41,7 @@ header{background:color-mix(in srgb,var(--bg) 65%,transparent);border-color:var(
 .primary,.play{color:var(--bg);box-shadow:none}
 .primary:hover,.play:hover{background:color-mix(in srgb,var(--mint) 75%,white);box-shadow:0 0 24px var(--tint)}
 .filter:focus-within{border-color:var(--mint)}
-.soft,.outline,.iconbtn,.times,#artist,.channel,.delayLabel,.follow,.speed,.footActions button{color:var(--muted)}
+.soft,.outline,.iconbtn,.times,#artist,.channel,.delayLabel,.follow,.speed{color:var(--muted)}
 #favorite[aria-pressed=true] svg{fill:var(--mint);stroke:var(--mint)}
 #karaoke[aria-pressed=true],#alignFirst,.versions button[aria-pressed=true],.theaterButton,
 .timeCue.selected,.period:is(:hover,[aria-pressed=true]),.edition:has(button[aria-pressed=true]),
@@ -60,8 +60,6 @@ header{background:color-mix(in srgb,var(--bg) 65%,transparent);border-color:var(
     grid-template-columns:minmax(0,1fr) clamp(21.75rem,30.5%,52rem);
     padding-block:clamp(16px,2.25vh,36px) clamp(18px,2.5vh,32px);gap:var(--gutter);margin-block:0;
   }
-  main.shell.stacked{width:min(calc(100% - var(--edge) * 2),142svh);gap:28px;display:flex}
-  main.stacked .lyrics{width:100%;max-width:64rem;margin:auto}
   footer{min-height:57px}
   .shortcuts{gap:clamp(12px,1.5vw,26px)}
 }
@@ -92,9 +90,9 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
 .versions button,.versions a,.versions .channel{font-size:.875rem}
 .versions button{padding:5px 11px;border-radius:9px}
 @media(min-width:901px) and (min-aspect-ratio:2/1){
-  body:not(.cinema) main.shell:not(.stacked){grid-template-columns:minmax(0,1fr) clamp(22rem,34%,100rem)}
-  body:not(.cinema) main:not(.stacked) .player{align-self:start}
-  body:not(.cinema) main:not(.stacked) .verse{font-size:calc(clamp(1.22rem,1.45vw,2.1rem) * var(--scale))}
+  body:not(.cinema) main.shell{grid-template-columns:minmax(0,1fr) clamp(22rem,34%,100rem)}
+  body:not(.cinema) main .player{align-self:start}
+  body:not(.cinema) main .verse{font-size:calc(clamp(1.22rem,1.45vw,2.1rem) * var(--scale))}
 }
 @media(min-width:901px) and (max-height:800px){
   .top{height:62px}
@@ -115,8 +113,8 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
 }
 
 @media(min-width:901px) and (min-aspect-ratio:12/5){
-  body:not(.cinema) main.shell:not(.stacked){grid-template-columns:minmax(0,1fr) max(32%,calc(100% - 148svh - var(--gutter)))}
-  body:not(.cinema) main:not(.stacked) .lyrics{max-width:68rem;justify-self:center;width:100%}
+  body:not(.cinema) main.shell{grid-template-columns:minmax(0,1fr) max(32%,calc(100% - 148svh - var(--gutter)))}
+  body:not(.cinema) main .lyrics{max-width:68rem;justify-self:center;width:100%}
 }
 /* The sleeve and the motion layer stay clear of the embedded video. */
 .albumScene,.albumFeature{
@@ -193,7 +191,8 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
 .covers{gap:clamp(16px,1.5vw,32px)}
 .album .art{background:var(--illustration) 79% center / cover no-repeat,var(--wash);isolation:isolate}
 .art:before{content:none}
-.album b{font-family:var(--face);letter-spacing:.015em}
+.album b{font-family:var(--face);letter-spacing:.015em;text-wrap:balance}
+.album[data-scene=poppies] b,.album[data-scene=fern] b{font-size:clamp(.87rem,1.03vw,1.04rem)}
 .albumFeature{margin:30px 0 16px;min-height:116px;padding-inline:clamp(18px,2vw,48px) 18px;flex-direction:column;align-items:stretch;justify-content:center;gap:7px}
 .albumFeature::before{background:linear-gradient(90deg,var(--bg) -20%,transparent 95%)}
 .albumFeature .jacket{background-position:right 96px center}
@@ -213,9 +212,9 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
 /* Narrow screens have a full-width film and compact transport. */
 @media(max-width:900px){
   :root{--edge:clamp(12px,3.5vw,22px)}
-  .shell,main.shell.stacked{width:calc(100% - 2 * var(--edge))}
+  .shell{width:calc(100% - 2 * var(--edge))}
   .top{padding:8px 0 12px;gap:7px}
-  main.shell,main.shell.stacked{padding-block:0 16px;gap:15px}
+  main.shell{padding-block:0 16px;gap:15px}
   .projection{margin-inline:calc(-1 * var(--edge))}
   .screen{border-radius:0}
   .track{margin-top:11px;gap:10px}
@@ -230,8 +229,8 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
   .albumScene .jacket{background-size:auto 113%}
   .albumType{gap:4px}
   .albumType strong{font-size:1.36rem}
-  .words,.stacked .words{height:clamp(198px,33svh,370px);margin-block:6px}
-  .verse,.stacked .verse{padding:10px 9px;font-size:calc(1.18rem * var(--scale))}
+  .words{height:clamp(198px,33svh,370px);margin-block:6px}
+  .verse{padding:10px 9px;font-size:calc(1.18rem * var(--scale))}
   .verse .word{max-width:88%}
   .albumFeature .jacket{background-position:right 82px center}
 }
@@ -266,7 +265,7 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
   .trackHead a{padding:6px 9px}
   .trackHead span{font-size:.83rem}
   .covers{gap:17px 13px}
-  .verse,.stacked .verse{font-size:calc(1.1rem * var(--scale));padding:10px 7px}
+  .verse{font-size:calc(1.1rem * var(--scale));padding:10px 7px}
   #albumHeading{flex-wrap:wrap;gap:2px 9px}
   .eyebrow{letter-spacing:.06em}
   footer{min-height:50px}
@@ -462,7 +461,7 @@ body.cinema>header,body.cinema>footer,body.cinema>.albums,
   .lyrics .words{order:-3;height:200px}
 }
 @media(orientation:landscape) and (max-height:520px),(max-width:900px) and (min-aspect-ratio:6/5){
-  body:not(.cinema) main.shell,body:not(.cinema) main.shell.stacked{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(184px,29%);gap:14px}
+  body:not(.cinema) main.shell{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(184px,29%);gap:14px}
   body:not(.cinema) .projection{margin:0}
   body:not(.cinema) .lyrics{display:contents}
   body:not(.cinema) .words{grid-column:2;grid-row:1;align-self:start;height:clamp(200px,34vw,76dvh);margin:0}

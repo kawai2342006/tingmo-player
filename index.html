@@ -9,10 +9,11 @@
   <title>I2U · 516Hz</title>
   <meta name="description" content="I2U · 516Hz ｜ IU 歷年專輯連續播放、逐字同步歌詞、劇院模式與歌曲專屬視覺。">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=19">
-  <link rel="stylesheet" href="stage.css?v=19">
-  <link rel="stylesheet" href="finish.css?v=19">
-  <script src="app.js?v=19" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="stage.css?v=20">
+  <link rel="stylesheet" href="finish.css?v=20">
+  <link rel="stylesheet" href="player.css?v=20">
+  <script src="app.js?v=20" type="module"></script>
 </head>
 <body id="top">
 <div id="atmosphere" aria-hidden="true">
@@ -22,6 +23,7 @@
   <div id="floaters"></div>
 </div>
 <header>
+  <canvas id="headerArt" aria-hidden="true"></canvas>
   <div class="shell top">
     <a class="brand" href="#top" title="I2U · 516Hz"><i class="brandWave" aria-hidden="true"></i><span>I2U <em>· 516Hz</em></span></a>
     <nav aria-label="主選單">
@@ -48,7 +50,7 @@
         <span class="sleeveText" aria-hidden="true">
           <span class="sleeveArtist">IU</span>
           <span id="sleeveTitle"></span>
-          <span class="sleevePlay"><i data-i="play"></i></span>
+          <span class="sleevePlay"><canvas id="sleeveArt"></canvas><i data-i="play"></i></span>
         </span>
       </button>
       <div id="youtubeMount" hidden></div>
@@ -66,16 +68,24 @@
       <button id="theater" aria-label="劇院模式" class="soft theaterButton" title="劇院模式 (T)" aria-keyshortcuts="T" aria-pressed="false"><i data-i="theater"></i><span>劇院模式</span></button>
     </div>
     <div class="timeline">
-      <input type="range" step="0.01" min="0" max="52" value="0" aria-label="播放進度" id="seek">
+      <div class="scrub">
+        <canvas id="railArt" aria-hidden="true"></canvas>
+        <input type="range" step="0.01" min="0" max="52" value="0" aria-label="播放進度" id="seek">
+      </div>
       <div class="times"><span id="time">00:00</span><span id="duration">00:52</span></div>
     </div>
     <div class="transport">
-      <button class="iconbtn" id="repeat" aria-label="單曲循環" title="單曲循環" aria-pressed="false"><i data-i="repeat"></i></button>
+      <div class="modes">
+        <button class="iconbtn" id="repeat" aria-label="單曲循環" title="單曲循環" aria-pressed="false"><i data-i="repeat"></i></button>
+        <button class="iconbtn" id="shuffle" aria-label="專輯內隨機播放" title="專輯內隨機播放" aria-pressed="false"><i data-i="shuffle"></i></button>
+      </div>
       <div class="actions">
         <button class="iconbtn skip" id="prev" title="上一首" aria-label="上一首"><i data-i="prev"></i></button>
+        <button class="iconbtn lineSkip" id="prevLine" title="上一句" aria-label="上一句"><i data-i="prevLine"></i></button>
         <button class="iconbtn wind" id="back" title="後退 5 秒" aria-label="後退 5 秒"><i data-i="back"></i></button>
-        <button id="play" class="play" title="播放" aria-label="播放"><i data-i="play"></i></button>
+        <button id="play" class="play" title="播放" aria-label="播放"><canvas id="playArt" aria-hidden="true"></canvas><i data-i="play"></i></button>
         <button class="iconbtn wind" id="forward" title="前進 5 秒" aria-label="前進 5 秒"><i data-i="forward"></i></button>
+        <button class="iconbtn lineSkip" id="nextLine" title="下一句" aria-label="下一句"><i data-i="nextLine"></i></button>
         <button class="iconbtn skip" id="next" title="下一首" aria-label="下一首"><i data-i="next"></i></button>
       </div>
       <button class="speed" id="speed" aria-label="播放速度" title="調整播放速度" popovertarget="speedMenu">1×</button>
@@ -150,11 +160,6 @@
 </main>
 <footer class="shell">
   <div class="shortcuts"><i data-i="keyboard"></i><span><kbd>空白鍵</kbd>播放 / 暫停</span><span><kbd>←</kbd><kbd>→</kbd>前後 5 秒</span><span><kbd>↑</kbd><kbd>↓</kbd>切換歌詞</span><span><kbd>T</kbd>劇院模式</span></div>
-  <div class="footActions">
-    <button id="export"><i data-i="download"></i>匯出 LRC</button>
-    <span class="divider"></span>
-    <button id="layout" title="切換版面"><i data-i="layout"></i><span>上下排列</span></button>
-  </div>
 </footer>
 <section class="shell albums" id="albums" aria-labelledby="albumHeading">
   <div class="albumTop">
@@ -183,7 +188,6 @@
   <p id="albumNote"></p>
   </div>
   <div id="trackList"></div>
-  <p class="catalogNote">點歌名或版本即可載入。版本旁的播放圖示會另開 YouTube。曲目按 <a href="https://iu-fanchant.pages.dev/" target="_blank" rel="noopener">IU 應援練起來</a> 的年份和次序整理，原站沒有列出 2016、2022、2023 年項目。音源包含唱片公司提供的 YouTube 正式發行版，部分 MV 由 1theK 發佈。</p>
 </section>
 <div id="more" popover class="menu">
   <button data-act="download"><i data-i="download"></i>匯出 LRC</button>
@@ -212,11 +216,11 @@
   <div class="dialoghead"><h2 id="guideTitle">使用說明</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>
   <div class="guideText">
     <h3>選歌與連播</h3>
-    <p>在「歷年專輯」選歌，按封面或播放鍵開始。只有允許嵌入的影片才能在這裏播放。按歌詞可跳到該句，用 ↑ ↓ 切換歌詞。</p>
-    <p>專輯會按曲序連播。開啟「接播下一張專輯」後，最後一首播完會按「歷年專輯」次序接播，到歌庫結尾就停止。「單曲循環」會優先重播目前歌曲。手動按上一首或下一首可跨專輯，在現場合輯則會切換章節。</p>
+    <p>在「歷年專輯」選歌，按封面或播放鍵開始。只有允許嵌入的影片才能在這裏播放。按歌詞可跳到該句，用「上一句」「下一句」或 ↑ ↓ 切換歌詞。</p>
+    <p>專輯預設按曲序連播。開啟「專輯內隨機播放」後，會從目前這首開始，將其餘歌曲隨機排列，每首播一次。開啟「接播下一張專輯」後，最後一首播完會按「歷年專輯」次序接播，到歌庫結尾就停止。「單曲循環」會優先重播目前歌曲。手動按上一首或下一首可跨專輯，在現場合輯則會切換章節。</p>
     <h3>劇院模式與專輯風格</h3>
     <p>按影片下方的「劇院模式」或鍵盤 T，放大影片並保留當前歌詞。按「退出劇院」、T 或 Esc 可返回。支援全螢幕的瀏覽器可再按劇院內的全螢幕鍵，讓影片與歌詞一起放大。YouTube 自己的全螢幕鍵只會放大影片。剛操作過 YouTube 時，可先點一下網頁再用快捷鍵。</p>
-    <p>2026 至 2021 年的曲目各有專屬封面及動效。按專輯名旁的波紋圖示可開關特效。暫停或裝置設定為減少動態效果時，畫面會保持靜止。</p>
+    <p>2026 至 2021 年的曲目各有專屬封面、置頂欄、播放鍵和進度條動效。按專輯名旁的波紋圖示可開關特效。暫停或裝置設定為減少動態效果時，畫面會保持靜止。</p>
     <h3>同步歌詞與唱 K 模式</h3>
     <p>按「原文」可對照繁中歌詞。切換影片版本時會保留各自的微調。</p>
     <p>按「唱 K」可切換逐字填色和整句亮起。有逐詞時間碼時，英文會按對應詞語填色，中文則按原唱節奏分配。只有逐句時間或字詞數量不吻合時，按該句的時間和字寬推算。暫停、拖動或改變速度，顏色會跟着播放位置更新。</p>

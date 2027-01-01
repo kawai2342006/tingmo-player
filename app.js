@@ -1,11 +1,11 @@
 import {access,local as localMode,shareURL} from './access.js?v=19'
 import {active as comparing,standard as testStandard,report,setupCheck,comparisonURL} from './compare.js'
 import {clamp,clock,videoFrom,activeAt,lastStart,encodeLrc,freshSong,demoId,guideId,mvId,lilac,timingPreview} from './core.js'
-import {drawIcons,icon} from './icons.js?v=19'
-import {Player,playbackStart} from './player.js?v=19'
+import {drawIcons,icon} from './icons.js?v=20'
+import {Player,playbackStart} from './player.js?v=20'
 import {albums,tracks,trackAlbums,physicalId,startAt,segmentId,videoIndex,catalogSong,timeline,referenceRows,firstCue,initialShift,calibratedShift,coverFor,youtube} from './catalog.js'
-import {adjacent} from './sequence.js'
-import {setScene,paintScene} from './scenes.js'
+import {adjacent,shuffledOrder} from './sequence.js?v=20'
+import {setScene,paintScene} from './scenes.js?v=20'
 import {songKey,canPreferSaved,materialise,primeCache} from './offline.js?v=19'
 import {paintFill,startFill,stopFill} from './karaoke.js'
 import {concertId,concertLength,concertRecord,chapters,chapterAt,chapterProgress,concertSleeve,concertTitle,nudgePart} from './medley.js'
@@ -54,7 +54,8 @@ function put(key,value) {
 }
 const builtins=[demoId,mvId,guideId]
 const library=get('songs',{})
-const prefs=get('prefs',{scale:1,stacked:false})
+const prefs=get('prefs',{scale:1})
+let shuffleOrder
 const known=id=>builtins.includes(id)||videoIndex.has(id)||id===concertId||(/^[\w-]{11}$/.test(id)&&Object.hasOwn(library,id))
 const readSong=id=>Object.hasOwn(library,id)?library[id]:concertTitle(id,catalogSong(id)??freshSong(id))
 let song,current=-2,nodes=[],markers=[],previewIndex=-1
@@ -276,6 +277,8 @@ function load(id,{start=null,remember=true,album=null,autoplay=false}={}){
   for(const name of ['offsetDialog','sharePanel']){
     if($(name).open)$(name).close()
   }
+  const previousTrack=videoIndex.get(song?.id)?.track
+  const previousAlbum=playingAlbum
   song=presetSong(id)
   part=null
   lights=-1
@@ -289,6 +292,9 @@ function load(id,{start=null,remember=true,album=null,autoplay=false}={}){
   const record=videoIndex.get(id)
   const edition=album??selectedAlbum
   playingAlbum=record?(edition.tracks.includes(record.track)?edition:record.album):null
+  if(prefs.shuffle&&playingAlbum&&!autoplay&&(previousAlbum!==playingAlbum||previousTrack!==record.track)){
+    shuffleOrder=shuffledOrder(playingAlbum,id)
+  }
   // Continue the queue without interrupting an album search or preview.
   const browsingAlbums=autoplay&&!theater&&($('trackQuery').value||$('albums').getBoundingClientRect().top<innerHeight/2)
   if(!browsingAlbums){
@@ -322,14 +328,10 @@ function load(id,{start=null,remember=true,album=null,autoplay=false}={}){
   return true
 }
 function setLayout(){
-  $('main').classList.toggle('stacked',prefs.stacked&&!theater)
   document.body.classList.toggle('cinema',theater)
   $('theater').setAttribute('aria-pressed',String(theater))
-  $('layout').querySelector('span').textContent=prefs.stacked?'左右排列':'上下排列'
-  $('layout').querySelector('i').innerHTML=icon(prefs.stacked?'columns':'layout')
   document.documentElement.style.setProperty('--scale',prefs.scale)
 }
-click('layout',()=>{prefs.stacked=!prefs.stacked;put('prefs',prefs);setLayout();align(current,true);$('main').scrollIntoView({block:'start'})})
 function setEffects(){
   const on=prefs.effects!==false
   document.body.classList.toggle('motion',on)
@@ -472,15 +474,20 @@ function byLine(direction) {
   if(target>=rows.length){toast('已經是最後一句');return}
   jump(target<0?0:rows[target].at+song.offset)
 }
+function neighbor(direction,cross=true){
+  return adjacent(playingAlbum,song.id,direction,cross,shuffleOrder)
+}
 function renderSequence(){
   const available=!inConcert()&&videoIndex.has(song.id)
   $('sequence').hidden=!available
-  $('prev').disabled=inConcert()?!part?.index:!adjacent(playingAlbum,song.id,-1,true)
-  $('next').disabled=inConcert()?!chapters[part?.index+1]:!adjacent(playingAlbum,song.id,1,true)
+  $('shuffle').hidden=!available
+  $('shuffle').setAttribute('aria-pressed',String(!!prefs.shuffle))
+  $('prev').disabled=inConcert()?!part?.index:!neighbor(-1)
+  $('next').disabled=inConcert()?!chapters[part?.index+1]:!neighbor(1)
   if(!available)return
   const cross=prefs.autoAlbum===true
   $('autoAlbum').setAttribute('aria-checked',String(cross))
-  const next=adjacent(playingAlbum,song.id,1,cross)
+  const next=neighbor(1,cross)
   const newAlbum=next&&next.album!==playingAlbum
   let label=next?'下一首':cross?'歌庫最後一首':'專輯最後一首'
   let title=next?.track.title??''
@@ -497,9 +504,16 @@ function changeTrack(direction,automatic=false){
     if(chapter)goChapter(chapter)
     return
   }
-  const next=adjacent(playingAlbum,song.id,direction,!automatic||prefs.autoAlbum===true)
+  const next=neighbor(direction,!automatic||prefs.autoAlbum===true)
   if(next)load(next.id,{album:next.album,autoplay:true})
 }
+click('shuffle',()=>{
+  prefs.shuffle=!prefs.shuffle
+  shuffleOrder=prefs.shuffle?shuffledOrder(playingAlbum,song.id):undefined
+  put('prefs',prefs)
+  renderSequence()
+  toast(prefs.shuffle?'已開啟專輯隨機播放':'已恢復專輯曲序')
+})
 click('autoAlbum',()=>{
   prefs.autoAlbum=prefs.autoAlbum!==true
   put('prefs',prefs)
@@ -507,6 +521,8 @@ click('autoAlbum',()=>{
 })
 click('prev',()=>changeTrack(-1))
 click('next',()=>changeTrack(1))
+click('prevLine',()=>byLine(-1))
+click('nextLine',()=>byLine(1))
 click('back',()=>jump(lastMs-5000))
 click('forward',()=>jump(lastMs+5000))
 on('seek','input',()=>{
@@ -619,7 +635,7 @@ function tick(){
   setPlaying(player.playing)
   if(inConcert())selectChapter(ms)
   lightStage(ms,dur)
-  paintScene(ms)
+  paintScene(ms,pos/100)
   highlight(ms,hard)
   showPassage(ms)
 }
@@ -722,7 +738,7 @@ function renderLyrics(){
   $('list').hidden=empty
   $('emptyTitle').textContent='暫無同步歌詞'
   $('emptyDesc').textContent=access.error?'歌庫暫時無法載入，請重新整理。':preset?'演唱時間預覽':'請選擇其他歌曲或版本。'
-  $('export').disabled=empty
+  $('prevLine').disabled=$('nextLine').disabled=empty&&!markers.length
   for(const k of ['early','late','delta'])$(k).disabled=knownFirst()==null
   $('follow').disabled=empty
   $('more').querySelector('[data-act=download]').disabled=empty
@@ -753,7 +769,6 @@ function exportLyrics(){
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
-click('export',exportLyrics)
 for(const [id,control] of [['speedMenu','speed'],['more','moreButton']]){
   on(id,'toggle',e=>{
     if(e.newState!=='open')return
@@ -848,6 +863,7 @@ function openRecording(id,album){
     if(!load(id,{album}))return
   }else if(album&&album!==playingAlbum&&album.tracks.includes(videoIndex.get(id)?.track)){
     playingAlbum=album
+    if(prefs.shuffle)shuffleOrder=shuffledOrder(album,id)
     renderAlbum(album)
     renderSequence()
     put('last',id)
@@ -962,7 +978,8 @@ function renderTracks(){
   dress($('albums'),q?playingAlbum:pick)
   $('albumFeature').classList.toggle('resultsOnly',!!q)
   const items=q?tracks.filter(t=>{
-    return [t.title,t.ko,...trackAlbums.get(t).flatMap(a=>[a.name,a.year]),...t.aliases].some(n=>simplify(String(n)).includes(q))
+    const releases=trackAlbums.get(t).flatMap(a=>[a.name,a.year,...(a.aliases??[])])
+    return [t.title,t.ko,...releases,...t.aliases].some(n=>simplify(String(n)).includes(q))
   }):pick.tracks
   filters.forEach((b,i)=>b.setAttribute('aria-pressed',String((q?0:period)===i)))
   albumButtons.forEach((b,i)=>{
@@ -973,7 +990,6 @@ function renderTracks(){
   $('count').textContent=(q?'':pick.year+' · ')+items.length+' 首'+(q&&matchConcert?' · 1 套合輯':'')
   $('albumFeature').hidden=!!q&&matchConcert&&!items.length
   const notes=new Map([
-    [albums[0],'沿用原站分組名稱。YouTube 的正式發行名稱為《Unknown Planet》。'],
     [albums[2],'《Square Dream》另收錄唱片公司發行的正式音源。'],
     [albums[3],'《Shh..》補上官方 MV 與音源，《I stan U》補上正式音源。'],
     [albums[4],'《Next Stop》選用正式發行音源。《Winter Sleep》可選音源或現場版。'],
@@ -1047,7 +1063,7 @@ const firstSong=mvId
 setupCheck(target?.id??firstSong)
 const last=get('last',firstSong)
 const rememberedAlbum=get('lastAlbum','')
-const lastAlbum=target?null:albums.find(a=>a.name===rememberedAlbum)
+const lastAlbum=target?null:albums.find(a=>a.name===rememberedAlbum||a.aliases?.includes(rememberedAlbum))
 const initialId=target?segmentId(target.id,target.start):(known(last)&&!comparing?last:firstSong)
 load(initialId,{start:target?.start||null,remember:false,album:lastAlbum})
 if(params.get('theater')==='1'&&location.hash!=='#albums')setTheater(true)

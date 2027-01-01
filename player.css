@@ -1,0 +1,90 @@
+/* The panorama stays inside the sticky header, clear of all hit targets. */
+#headerArt,#railArt,#playArt,#sleeveArt{position:absolute;pointer-events:none;display:block}
+#headerArt{inset:0;width:100%;height:100%}
+header .top{position:relative;text-shadow:0 1px 5px var(--bg)}
+header nav{filter:drop-shadow(0 1px 3px var(--bg))}
+footer{justify-content:center}
+body:not(.cinema) .player{container:player / inline-size}
+body:not(.cinema) .transport{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);margin-top:6px}
+.modes{display:flex;align-items:center;justify-self:start;gap:5px}
+#repeat,#shuffle{color:var(--muted);width:36px;height:36px;margin:0}
+.modes .iconbtn[aria-pressed=true]{
+  color:var(--mint);background:var(--tint);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mint) 45%,transparent)
+}
+#shuffle svg{width:20px}
+.actions .lineSkip{color:var(--mint)}
+.actions .wind{color:var(--ink)}
+.actions .iconbtn:hover:not(:disabled),.modes .iconbtn:hover{
+  background:var(--tint);color:var(--foil);box-shadow:inset 0 0 0 1px var(--keyline)
+}
+body:not(.cinema) .actions{gap:clamp(3px,calc((100cqw - 505px) / 9),32px)}
+.scrub{grid-row:1;grid-column:2;position:relative;min-width:0;height:28px}
+#railArt{top:0;left:-10px;width:calc(100% + 20px);height:100%}
+#seek{position:relative;display:block;height:100%;border-radius:8px}
+body:not(.medley) #seek{--rail:transparent}
+body:not(.medley) #seek::-webkit-slider-thumb{width:24px;opacity:0}
+body:not(.medley) #seek::-moz-range-thumb{width:24px;opacity:0}
+.scrub:has(#seek:enabled:hover) #railArt{filter:brightness(1.25)}
+.medley #railArt,.cinema .modes{display:none}
+.play,.sleevePlay{position:relative;isolation:isolate}
+#playArt,#sleeveArt{width:144%;height:144%;top:-22%;left:-22%}
+.sleevePlay i,.play i{position:relative}
+#play{margin:0 8px;color:var(--bg);background:var(--mint)}
+#play:hover #playArt{filter:brightness(1.08)}
+.sleevePlay{background:color-mix(in srgb,var(--bg) 42%,transparent);border:0}
+.sleeveText{gap:2.9cqw}
+#theater,.speed,.versions button{border-radius:var(--button-corners,10px)}
+.speed{background:var(--tint);color:var(--ink);border:1px solid var(--line)}
+[data-motion=petal],[data-motion=foam],[data-motion=glow],[data-motion=cosmos]{--button-corners:24px}
+[data-motion=paper],[data-motion=meter],[data-motion=confetti]{--button-corners:4px}
+[data-mark=bud],[data-mark=maple],[data-mark=feather]{--button-corners:18px 5px}
+[data-mark=gem],[data-mark=crown],[data-mark=token]{--button-corners:3px 12px}
+[data-mark=gem] #theater,[data-mark=crown] #theater,[data-mark=token] #theater{
+  color:var(--foil);border:1px solid color-mix(in srgb,var(--foil) 46%,transparent);
+  background:linear-gradient(130deg,var(--tint),transparent 40%,var(--tint))
+}
+@container player (width < 585px){
+  body:not(.cinema) .actions .iconbtn{width:36px;min-width:36px}
+  body:not(.cinema) .actions .iconbtn svg{width:22px}
+  body:not(.cinema) .actions .skip svg{width:19px}
+  body:not(.cinema) #play{width:48px}
+  .modes{gap:0}
+}
+@container player (width < 480px){
+  body:not(.cinema) .transport{
+    grid-template-areas:'buttons buttons' 'modes rate';grid-template-columns:1fr auto;
+    row-gap:7px;margin-top:7px
+  }
+  body:not(.cinema) .actions{grid-area:buttons;justify-content:space-between;gap:0}
+  body:not(.cinema) .actions .iconbtn{width:clamp(31px,11cqw,44px);min-width:0;height:42px}
+  .modes{grid-area:modes;gap:8px}
+  .speed{grid-area:rate}
+  .sequence{margin-top:5px}
+}
+@container player (width < 320px){
+  body:not(.cinema) #play{width:42px;margin:0 5px}
+}
+@media(max-width:720px){
+  header .brand,header nav{filter:drop-shadow(0 1px 4px var(--bg))}
+  .cinema .actions{gap:clamp(0px,calc((100vw - 310px)/7),18px)}
+  .cinema .actions .iconbtn{width:34px;min-width:32px}
+}
+@media(max-width:465px){
+  :root{--header-height:62px}
+  header .top{padding-bottom:6px}
+  nav [href="#albums"] i{display:none}
+  header nav{gap:4px}
+  header .brand{font-size:1.18rem}
+}
+@media(max-width:380px){
+  header nav{gap:1px}
+  header .brand{font-size:1.05rem}
+}
+@media(min-aspect-ratio:19/10),(min-aspect-ratio:13/10) and (max-height:520px){
+  .cinema .actions{gap:0}
+  .cinema .actions .iconbtn{width:clamp(30px,2vw,40px);min-width:30px}
+  .cinema .actions .iconbtn svg{width:20px}
+  .cinema #play{margin:0 5px}
+}
+

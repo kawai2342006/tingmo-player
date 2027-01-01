@@ -2,7 +2,7 @@
 // Keeping transforms local lets a backwards seek reconstruct the same frame.
 const tau=Math.PI*2
 const {sin,cos}=Math
-export function drawMotif(d,slug,[night,mid,light,gold],t){
+export function drawMotif(d,slug,[night,mid,light,gold],t,panoramic=false){
   const {c,group,path,rect,oval,linear,radial,glow,star,random}=d
   const pearl='#fff6df'
   const metal=linear(-160,-125,147,183,gold,pearl,light,gold,mid,gold,pearl)
@@ -387,6 +387,7 @@ export function drawMotif(d,slug,[night,mid,light,gold],t){
         glow(0,0,84,gold)
         rect(-19,-17,38,34,pearl)
       })
+      if(panoramic)break // The header has its own edge-to-edge waves.
       for(let i=0;i<8;i++){
         const y=434+i*38
         group(0,y,0,1,()=>{

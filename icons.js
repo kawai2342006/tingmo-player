@@ -1,4 +1,7 @@
 const shapes={
+  shuffle:'<path d="M3 6h2c6 0 7 12 13 12h3m-3.5-3.5L21 18l-3.5 3.5M3 18h2c2.2 0 3.7-1.5 5-3.5M14 9.5C15.5 7 16.7 6 19 6h2l-3.5-3.5M21 6l-3.5 3.5"/>',
+  prevLine:'<path d="M4 7h10M4 12h7M4 17h9M15 12h6m-3-3-3 3 3 3" stroke-width="2"/>',
+  nextLine:'<path d="M4 7h10M4 12h7M4 17h9M15 12h6m-3-3 3 3-3 3" stroke-width="2"/>',
   top:'<path d="M4 4h16M12 21V8m-6 6 6-6 6 6"/>',
   disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M6 12a6 6 0 0 1 6-6m0 12a6 6 0 0 0 6-6"/>',
   queue:'<path d="M3 6h18M3 12h10M3 18h8"/><path d="M16 11l6 4-6 4Z" fill="currentColor"/>',
@@ -23,8 +26,6 @@ const shapes={
   keyboard:'<rect x="1.8" y="5" width="20.4" height="14" rx="2.5"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12.2h.1M8.5 12.2h.1M12 12.2h.1M15.5 12.2h.1M19 12.2h.1M8.5 15.6h7"/>',
   download:'<path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   upload:'<path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
-  layout:'<rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 12h18"/>',
-  columns:'<rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M12 3.5v17"/>',
   x:'<path d="M5 5l14 14M5 19 19 5"/>',
   pin:'<circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 6V2M18.5 8.5l2-2M12 14l3-3"/>',
   undo:'<path d="M3 10h11a6 6 0 1 1 0 12M9 4l-6 6 6 6"/>',

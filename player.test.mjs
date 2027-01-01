@@ -3,8 +3,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {albums,videoIndex} from './catalog.js'
 import {Player} from './player.js'
-import {adjacent} from './sequence.js'
+import {adjacent,shuffledOrder} from './sequence.js'
 import {scenes} from './scenes.js'
+import {themeFor} from './albums.js'
 
 test('each recording follows its current release, including shared recordings',()=>{
   const all=albums.flatMap(album=>album.tracks.map(track=>({album,track})))
@@ -23,9 +24,52 @@ test('each recording follows its current release, including shared recordings',(
   assert.equal(adjacent(albums[0],'unknown',1,true),null)
 })
 
+test('shuffle starts with the selected recording and visits every track exactly once per release',()=>{
+  const lilac=albums.find(a=>a.name==='LILAC')
+  const original=lilac.tracks.slice()
+  const first=original[3]
+  const order=shuffledOrder(lilac,first.versions.at(-1).id,()=>.21)
+  assert.equal(order(lilac)[0],first)
+  for(const release of albums){
+    const tracks=order(release)
+    assert.equal(tracks.length,release.tracks.length)
+    assert.deepEqual(new Set(tracks),new Set(release.tracks))
+    assert.equal(order(release),tracks)
+    for(const [i,track] of tracks.entries()){
+      for(const {id} of track.versions){
+        const preview=adjacent(release,id,1,false,order)
+        assert.equal(preview?.track,tracks[i+1])
+        assert.equal(adjacent(release,id,-1,false,order)?.track,tracks[i-1])
+        if(preview)assert.equal(adjacent(release,preview.id,-1,true,order).track,track)
+      }
+    }
+    const id=tracks.at(-1).versions[0].id
+    const next=adjacent(release,id,1,true,order)
+    const following=albums[albums.indexOf(release)+1]
+    assert.equal(next?.album,following)
+    if(next){
+      assert.equal(next.track,order(following)[0])
+      assert.equal(adjacent(next.album,next.id,-1,true,order).track,tracks.at(-1))
+    }
+  }
+  assert.deepEqual(lilac.tracks,original)
+})
+
+test('release titles retain search aliases and theme mappings',()=>{
+  assert.equal(albums.find(a=>a.aliases.includes('花書籤三')).name,'A Flower Bookmark 3')
+  assert.equal(albums.find(a=>a.aliases.includes('碎片集')).name,'Pieces')
+  for(const release of albums){
+    assert.doesNotMatch(release.name,/\p{Script=Han}/u)
+    assert.notEqual(themeFor(release).scene,'harbor',release.name)
+  }
+})
+
 test('every 2021–2026 track has a dedicated scene across all versions',()=>{
   const recent=albums.filter(a=>a.year>=2021&&a.year<=2026).flatMap(a=>a.tracks)
   assert.deepEqual(new Set(Object.keys(scenes)),new Set(recent.map(t=>t.slug)))
+  const marks=recent.map(t=>scenes[t.slug].mark)
+  assert.ok(marks.every(Boolean))
+  assert.equal(new Set(marks).size,recent.length)
   for(const track of recent)for(const version of track.versions){
     assert.equal(scenes[videoIndex.get(version.id).track.slug],scenes[track.slug])
   }
@@ -42,7 +86,7 @@ test('a transition retains the active embed and ignores late or duplicate ending
     }
   }
   globalThis.location=new URL('http://localhost/')
-  const plays=[]
+  const plays=[],seeks=[]
   globalThis.window={YT:{Player:class{
     constructor(frame,{events}){
       this.id=new URL(frame.src).pathname.split('/').pop()
@@ -52,6 +96,7 @@ test('a transition retains the active embed and ignores late or duplicate ending
       this.id=videoId
       plays.push([videoId,startSeconds])
     }
+    seekTo(seconds){seeks.push(seconds)}
     playVideo(){this.state(1)}
     getVideoData(){return {video_id:this.id}}
     state(data){this.events.onStateChange({target:this,data})}
@@ -65,9 +110,11 @@ test('a transition retains the active embed and ignores late or duplicate ending
   })
   await player.load('v7bnOxV4jAc',0,{poster:true})
   assert.equal(player.yt,null)
-  await player.play()
+  assert.equal(player.seek(20.72),true)
+  await new Promise(resolve=>setImmediate(resolve))
   const active=player.yt
   active.events.onReady({target:active})
+  assert.deepEqual(seeks,[20.72])
   active.state(0)
   active.state(0)
   assert.equal(ended,1)
