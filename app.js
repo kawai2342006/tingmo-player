@@ -1,12 +1,12 @@
-import {access,local as localMode,shareURL} from './access.js?v=18'
+import {access,local as localMode,shareURL} from './access.js?v=19'
 import {active as comparing,standard as testStandard,report,setupCheck,comparisonURL} from './compare.js'
-import {clamp,clock,toMs,videoFrom,activeAt,lastStart,parseLyrics,encodeLrc,encodeCaptions,validMark,replaceLines,freshSong,demoId,guideId,mvId,lilac,timingPreview} from './core.js'
-import {drawIcons,icon} from './icons.js'
-import {Player,playbackStart} from './player.js'
-import {albums,tracks,trackAlbums,physicalId,startAt,segmentId,videoIndex,catalogSong,timeline,referenceRows,firstCue,initialShift,calibratedShift,coverFor,youtube,pinnedLyrics} from './catalog.js'
-import {identify,readVideo,getJson,findLyrics,translatePublic,onDevice} from './lookup.js'
-
-import {songKey,canPreferSaved,readCached,materialise,primeCache} from './offline.js'
+import {clamp,clock,videoFrom,activeAt,lastStart,encodeLrc,freshSong,demoId,guideId,mvId,lilac,timingPreview} from './core.js'
+import {drawIcons,icon} from './icons.js?v=19'
+import {Player,playbackStart} from './player.js?v=19'
+import {albums,tracks,trackAlbums,physicalId,startAt,segmentId,videoIndex,catalogSong,timeline,referenceRows,firstCue,initialShift,calibratedShift,coverFor,youtube} from './catalog.js'
+import {adjacent} from './sequence.js'
+import {setScene,paintScene} from './scenes.js'
+import {songKey,canPreferSaved,materialise,primeCache} from './offline.js?v=19'
 import {paintFill,startFill,stopFill} from './karaoke.js'
 import {concertId,concertLength,concertRecord,chapters,chapterAt,chapterProgress,concertSleeve,concertTitle,nudgePart} from './medley.js'
 import {dress} from './albums.js'
@@ -54,15 +54,17 @@ function put(key,value) {
 }
 const builtins=[demoId,mvId,guideId]
 const library=get('songs',{})
-const prefs=get('prefs',{scale:1,stacked:false,autoSearch:true})
-const known=id=>builtins.includes(id)||videoIndex.has(id)||/^[\w-]{11}$/.test(id||'')
+const prefs=get('prefs',{scale:1,stacked:false})
+const known=id=>builtins.includes(id)||videoIndex.has(id)||id===concertId||(/^[\w-]{11}$/.test(id)&&Object.hasOwn(library,id))
 const readSong=id=>Object.hasOwn(library,id)?library[id]:concertTitle(id,catalogSong(id)??freshSong(id))
-let song,current=-2,nodes=[],draft=null,markIndex=0,history=[],editing,activeTab,searchToken=0,editorRows=[],incomingName='',pairRows=[],newPair=false,editorOrigin='',draftOriginalMode=false
-let markers=[],previewIndex=-1
-let job=null,showOriginal=false,undoPoint=null,videoTitle='',awaitingTitle=false
+let song,current=-2,nodes=[],markers=[],previewIndex=-1
+let showOriginal=false,undoPoint=null
 let selectedAlbum=albums[0],albumButtons=[],playingAlbum=null
 let theater=false,featured=-1,returnToTop=false
-let readySongs=new Map(),loadingIndex=null
+const readySongs=primeCache(access.items)
+const count=tracks.filter(t=>readySongs.has(t.slug)).length
+$('readyCount').textContent='已預存 '+count+' / '+tracks.length
+$('readyCount').hidden=!count
 const useFill=()=>prefs.karaoke!==false
 function displayText(i){return showOriginal&&song.auto?.original?.[i]?song.auto.original[i].text:song.rows[i]?.text}
 function beginPainting(){
@@ -75,7 +77,7 @@ function beginPainting(){
   }
 }
 function paintCurrent(ms){
-  if(!draft&&current>=0&&useFill())paintFill(nodes[current],song.rows,current,ms-song.offset,player.duration*1000-song.offset)
+  if(current>=0&&useFill())paintFill(nodes[current],song.rows,current,ms-song.offset,player.duration*1000-song.offset)
 }
 function setPaintMode(){
   $('karaoke').setAttribute('aria-pressed',String(useFill()))
@@ -88,61 +90,12 @@ click('karaoke',()=>{
   toast(useFill()?'已開啟逐字填色':'已改用整句亮起')
 })
 setPaintMode()
-async function libraryIndex(){
-  if(!loadingIndex){
-    loadingIndex=(async()=>{
-      if(!document.querySelector('meta[name=tingmo]'))return
-      try{
-        const entries=primeCache(access.items||[])
-        if(!Array.isArray(entries))return
-        readySongs=new Map(entries.filter(t=>t.state==='ready'&&t.total===t.done).map(t=>[t.slug,t]))
-        const count=tracks.filter(t=>readySongs.has(t.slug)).length
-        $('readyCount').textContent='已預存 '+count+' / '+tracks.length
-        $('readyCount').hidden=!count
-        if(song)renderTracks()
-      }catch{}
-    })()
-  }
-  return loadingIndex
-}
-async function preferCached(){
-  const controller=new AbortController()
-  const {signal}=controller
-  const initial=song
-  job=controller
-  const key=songKey(initial.id)
-  let expired=false
-  const timeout=setTimeout(()=>{expired=true;controller.abort()},18000)
-  if(!initial.rows.length)setLookup('正在讀取已儲存歌詞…','',true)
-  refreshOffset()
-  try{
-    await libraryIndex()
-    signal.throwIfAborted()
-    const entry=readySongs.get(key)
-    if(entry && initial.auto?.saved&&initial.auto.languageMode===5&&initial.auto.revision===entry.revision){showSaved();return}
-    if(entry){
-      const recording=await readCached(key,entry.revision,signal)
-      signal.throwIfAborted()
-      if(song!==initial||draft||$('editor').open)return
-      const updated=materialise(song,recording,entry.revision)
-      if(updated){
-        song=updated
-        showOriginal=false
-        save();renderLyrics();showSaved();tick()
-        return
-      }
-    }
-  }catch{}
-  finally{
-    clearTimeout(timeout)
-    if(job===controller){job=null;refreshOffset()}
-  }
-  if((signal.aborted&&!expired)||song!==initial||draft||$('editor').open||job)return
-  if(song.rows.length&&!song.auto?.interrupted)showSaved()
-  else if(access.error)setLookup('歌庫暫時無法載入。請重新整理，或匯入自己的字幕。')
-  else if(inConcert())setLookup('未能讀取現場合輯，請重新載入頁面或匯入歌詞。')
-  else if(prefs.autoSearch!==false)autoLyrics()
-  else setLookup('可搜尋中文歌詞或匯入你的版本。','自動搜尋')
+function presetSong(id){
+  const saved=readSong(id)
+  const entry=readySongs.get(songKey(id))
+  if(!entry||!canPreferSaved(saved))return saved
+  if(saved.auto?.saved&&saved.auto.languageMode===5&&saved.auto.revision===entry.revision)return saved
+  return materialise(saved,entry,entry.revision)??saved
 }
 const knownFirst=()=>liveTimings()?song.auto.original.find(r=>r.part===part.index)?.at:song.rows[0]?.at??firstCue(song.id)
 const tipDefault='聽到第一句時按一下'
@@ -152,14 +105,9 @@ const player=new Player({
   standard:()=>comparing?testStandard:prefs.standardPlayer===true,
   test:report,
   recovery:updateRecovery,
-  alert:toast,tick:()=>tick(),ended:()=>{if(repeat){jump(0);player.play()}},
-  title:title=>{
-    if(!title || /^(YouTube (video player|播放器)|YouTube)$/i.test(title))return
-    videoTitle=title
-    if(awaitingTitle && !draft && !$('editor').open && !song.rows.length){awaitingTitle=false;autoLyrics()}
-    if(song.title!=='YouTube 影片')return
-    song.title=title.replace(/ - YouTube$/,'').slice(0,160)
-    updateTitle();save()
+  alert:toast,tick,ended(){
+    if(repeat){jump(0);player.play()}
+    else if(!inConcert()&&!comparing)changeTrack(1,true)
   }
 })
 function save(){
@@ -185,6 +133,7 @@ function selectChapter(ms){
     undoPoint=null
     playingAlbum=concertSleeve(part,tracks,trackAlbums)
     renderAlbum(playingAlbum)
+    renderSequence()
     updateTitle()
     refreshOffset()
     partButtons.forEach((b,i)=>b.setAttribute('aria-current',i===part.index?'true':'false'))
@@ -221,7 +170,7 @@ function lightStage(ms,duration){
 }
 function showPassage(ms){
   const text=$('passage')
-  const gap=theater&&!draft&&liveTimings()&&current<0&&!browsing
+  const gap=theater&&liveTimings()&&current<0&&!browsing
   if(!gap){if(!text.hidden)text.hidden=true;return}
   const upcoming=song.rows[lastStart(song.rows,ms)+1]
   const title=upcoming?(upcoming.part===part.index?(song.rows[lastStart(song.rows,ms)]?.part===part.index?'間奏 · ':'前奏 · ')+part.title:'下一首 · '+chapters[upcoming.part].title):'演出結束 · 重新播放'
@@ -236,12 +185,11 @@ click('passage',()=>{
   jump(next?.at??0)
   if(!next)player.play()
 })
-async function goChapter(ch){
+function goChapter(ch){
   if($('program').open)$('program').close()
   if(inConcert()&&player.ready){
-    if(!await leaveDraft())return
     jump(ch.at)
-  }else if(!await load(concertId,ch.at/1000))return
+  }else if(!load(concertId,{start:ch.at/1000}))return
   if(!theater)$('main').scrollIntoView({block:'start'})
 }
 function showProgram(){
@@ -278,9 +226,13 @@ click('cinemaParts',showProgram)
 
 function renderAlbum(album){
   const t=dress(document.body,album)
+  const track=videoIndex.get(song.id)?.track
+  const slug=part?.slug??track?.slug
+  setScene(album,slug,t)
+  const position=album?.tracks?.indexOf(track)??-1
   $('albumScene').hidden=!album
   $('playingAlbum').textContent=album?.name??''
-  $('albumYear').textContent=album?'IU   /   '+album.year:''
+  $('albumYear').textContent=album?'IU   /   '+album.year+(position<0?'':'     ·     '+String(position+1).padStart(2,'0')+' / '+String(album.tracks.length).padStart(2,'0')):''
   const art=$('nowCover')
   const cover=album?coverFor(album.cover):song.id===demoId?'sea.webp':''
   if(art.dataset.cover!==cover){
@@ -308,24 +260,23 @@ function updateTitle(){
   const now=part?.title??song.title
   $('songTitle').textContent=now
   $('songTitle').title=now
+  $('sleeveTitle').textContent=now
+  $('sleeveTitle').style.setProperty('--letters',now.length)
+  label($('poster'),'播放 '+now)
   const c=videoIndex.get(song.id)
-  $('artist').textContent=song.id===demoId?song.artist+' · 原創純音樂':c?'IU · '+(playingAlbum??c.album).name+' · '+c.version.label:song.artist||'YouTube'
+  $('artist').textContent=song.id===demoId?'I2U · 516Hz · 原創純音樂':c?'IU · '+(playingAlbum??c.album).name+' · '+c.version.label:song.artist||'YouTube'
   $('demoTag').hidden=song.id!==demoId
   if(part)$('artist').textContent='IU · Killing Voice · '+concertLabel(part)
-  document.title=now+(part?' · Killing Voice':'')+' · 聽墨'
+  document.title=now+(part?' · Killing Voice':'')+' · I2U · 516Hz'
   $('favorite').setAttribute('aria-pressed',!!song.favorite)
   label($('favorite'),song.favorite?'取消收藏':'加入收藏')
 }
-async function leaveDraft(){
-  if(!draft)return true
-  if(!await ask('放棄這次打點？','目前的打點尚未儲存。原來的歌詞和時間軸會保留。'))return false
-  finishMark(false)
-  return true
-}
-async function load(id,start=null,remember=true,album=null){
-  if(!known(id) || !await leaveDraft())return
-  stopAuto()
-  song=readSong(id)
+function load(id,{start=null,remember=true,album=null,autoplay=false}={}){
+  if(!known(id))return false
+  for(const name of ['offsetDialog','sharePanel']){
+    if($(name).open)$(name).close()
+  }
+  song=presetSong(id)
   part=null
   lights=-1
   document.body.classList.toggle('medley',inConcert())
@@ -335,62 +286,41 @@ async function load(id,start=null,remember=true,album=null){
   if(inConcert()&&!song.keepManual&&(!song.rows.length||song.auto))song=concertTitle(id,song)
   showOriginal=false
   undoPoint=null
-  videoTitle=''
   const record=videoIndex.get(id)
   const edition=album??selectedAlbum
   playingAlbum=record?(edition.tracks.includes(record.track)?edition:record.album):null
-  if(inConcert()&&period!==0)period=1
-  if(playingAlbum)selectedAlbum=playingAlbum
+  // Continue the queue without interrupting an album search or preview.
+  const browsingAlbums=autoplay&&!theater&&($('trackQuery').value||$('albums').getBoundingClientRect().top<innerHeight/2)
+  if(!browsingAlbums){
+    if(inConcert()&&period!==0)period=1
+    if(playingAlbum)selectedAlbum=playingAlbum
+    if(record&&period!==0)period=rangeOf(selectedAlbum)
+    $('trackQuery').value=''
+  }
   if(!inConcert())renderAlbum(playingAlbum)
-  if(record&&period!==0&&rangeOf(selectedAlbum)!==period)period=rangeOf(selectedAlbum)
-  $('trackQuery').value=''
   renderTracks()
   renderVersions()
-  $('lookup').hidden=true
-  syncCinemaLanguage()
+  renderSequence()
+  syncLanguage()
   seekPreview=null
   scrubbing=false
   lastMs=0
   playing=null
-  $('url').value=''
-  $('url').blur()
   updateTitle()
   if(remember){
     put('last',id)
     put('lastAlbum',playingAlbum?.name??null)
     if(id!==demoId)save()
     if(comparing){location.assign(comparisonURL(physicalId(id)).href);return false}
-    if(location.search||location.hash)window.history.replaceState(null,'',location.pathname)
+    if(location.search||location.hash)window.history.replaceState(null,'',location.pathname+(browsingAlbums?location.hash:''))
   }
-  player.load(physicalId(id),start??startAt(id))
+  const poster=!autoplay&&!comparing&&!inConcert()&&!!document.body.dataset.track
+  player.load(physicalId(id),start??startAt(id),{autoplay,poster})
   stopBrowsing()
   renderLyrics()
   tick()
-  if(id!==demoId){
-    if(canPreferSaved(song)){
-      if(song.rows.length)showSaved()
-      preferCached()
-    }else if(song.rows.length){
-      if(song.auto?.interrupted && prefs.autoSearch!==false)autoLyrics()
-      else showSaved()
-    }
-    else if(prefs.autoSearch!==false&&id!==guideId)autoLyrics()
-    else setLookup('可搜尋中文歌詞或匯入你的版本。','自動搜尋')
-  }
   return true
 }
-on('url','paste',async e=>{
-  const item=videoFrom(e.clipboardData?.getData('text')||'')
-  if(!item)return
-  e.preventDefault()
-  if(await load(segmentId(item.id,item.start),item.start||null))$('main').scrollIntoView({block:'start'})
-})
-on('urlForm','submit',async e=>{
-  e.preventDefault()
-  const item=videoFrom($('url').value)
-  if(!item){toast('請貼上有效的 YouTube 影片連結或 11 位影片編號。');$('url').focus();return}
-  await load(segmentId(item.id,item.start),item.start||null)
-})
 function setLayout(){
   $('main').classList.toggle('stacked',prefs.stacked&&!theater)
   document.body.classList.toggle('cinema',theater)
@@ -403,6 +333,7 @@ click('layout',()=>{prefs.stacked=!prefs.stacked;put('prefs',prefs);setLayout();
 function setEffects(){
   const on=prefs.effects!==false
   document.body.classList.toggle('motion',on)
+  paintScene(lastMs)
   $('effects').setAttribute('aria-pressed',String(on))
   label($('effects'),on?'關閉專輯播放特效':'開啟專輯播放特效')
 }
@@ -430,7 +361,6 @@ click('cinemaFull',async()=>{
   }catch{toast('目前無法進入全螢幕，可繼續用劇院模式觀看。')}
 })
 function setTheater(on){
-  if(draft){toast('請先完成或取消逐句打點。');return}
   if(theater===on)return
   if(on)returnToTop=!window.scrollY
   theater=on
@@ -504,7 +434,7 @@ function changeEmbedMode(standard){
   prefs.standardPlayer=standard
   $('standardPlayer').checked=standard
   put('prefs',prefs)
-  if(song.id!==demoId)reloadEmbed()
+  if(song.id!==demoId&&!player.poster)reloadEmbed()
 }
 on('standardPlayer','change',()=>changeEmbedMode($('standardPlayer').checked))
 click('tryStandard',async()=>{
@@ -512,7 +442,7 @@ click('tryStandard',async()=>{
   if(await ask('試用標準 YouTube 播放器？','之後會使用 youtube.com，可能使用 Cookie 和個人化功能。可在「使用說明」切回加強私隱模式。')&&song.id===id)changeEmbedMode(true)
 })
 click('retry',reloadEmbed)
-click('repeat',()=>{repeat=!repeat;$('repeat').setAttribute('aria-pressed',repeat);toast(repeat?'已開啟單曲循環':'已關閉單曲循環')})
+click('repeat',()=>{repeat=!repeat;renderSequence();$('repeat').setAttribute('aria-pressed',repeat);toast(repeat?'已開啟單曲循環':'已關閉單曲循環')})
 function setPlaying(state){
   if(playing===state)return
   playing=state
@@ -525,6 +455,7 @@ function setPlaying(state){
 function togglePlay(){player.playing?player.pause():player.play()}
 click('play',togglePlay)
 click('cover',togglePlay)
+click('poster',togglePlay)
 function jump(ms){
   const target=clamp(ms,0,(player.duration||Infinity)*1000)
   if(!player.seek(target/1000))return
@@ -534,7 +465,6 @@ function jump(ms){
   if(follow)align(current,true)
 }
 function byLine(direction) {
-  if(draft){selectMark(clamp(markIndex+direction,0,draft.length-1));return}
   const rows=song.rows.length?song.rows:markers
   if(!rows.length){jump(lastMs+direction*5000);return}
   const i=lastStart(rows,lastMs-song.offset)
@@ -542,8 +472,41 @@ function byLine(direction) {
   if(target>=rows.length){toast('已經是最後一句');return}
   jump(target<0?0:rows[target].at+song.offset)
 }
-click('prev',()=>byLine(-1))
-click('next',()=>byLine(1))
+function renderSequence(){
+  const available=!inConcert()&&videoIndex.has(song.id)
+  $('sequence').hidden=!available
+  $('prev').disabled=inConcert()?!part?.index:!adjacent(playingAlbum,song.id,-1,true)
+  $('next').disabled=inConcert()?!chapters[part?.index+1]:!adjacent(playingAlbum,song.id,1,true)
+  if(!available)return
+  const cross=prefs.autoAlbum===true
+  $('autoAlbum').setAttribute('aria-checked',String(cross))
+  const next=adjacent(playingAlbum,song.id,1,cross)
+  const newAlbum=next&&next.album!==playingAlbum
+  let label=next?'下一首':cross?'歌庫最後一首':'專輯最後一首'
+  let title=next?.track.title??''
+  if(newAlbum){
+    label='下一張專輯'
+    if(next.album.name!==title)title=next.album.name+' · '+title
+  }
+  $('queueLabel').textContent=repeat?'單曲循環':label
+  $('queueTitle').textContent=$('queueTitle').title=repeat?song.title:title
+}
+function changeTrack(direction,automatic=false){
+  if(inConcert()){
+    const chapter=chapters[part.index+direction]
+    if(chapter)goChapter(chapter)
+    return
+  }
+  const next=adjacent(playingAlbum,song.id,direction,!automatic||prefs.autoAlbum===true)
+  if(next)load(next.id,{album:next.album,autoplay:true})
+}
+click('autoAlbum',()=>{
+  prefs.autoAlbum=prefs.autoAlbum!==true
+  put('prefs',prefs)
+  renderSequence()
+})
+click('prev',()=>changeTrack(-1))
+click('next',()=>changeTrack(1))
 click('back',()=>jump(lastMs-5000))
 click('forward',()=>jump(lastMs+5000))
 on('seek','input',()=>{
@@ -557,7 +520,7 @@ on('seek','pointercancel',()=>{scrubbing=false;tick()})
 on('seek','blur',()=>{if(scrubbing){scrubbing=false;jump(+$('seek').value*1000)}})
 function align(i,instant=false){
   if(i<0 && song?.rows.length)i=lastStart(song.rows,lastMs-song.offset)
-  if((!follow&&!theater) || browsing || draft || !nodes.length)return
+  if((!follow&&!theater) || browsing || !nodes.length)return
   const list=$('list')
   const row=nodes[theater&&featured>=0 ? featured : Math.max(0,i)]
   if(!row)return
@@ -573,7 +536,7 @@ function stopBrowsing(){
   $('returnLine').hidden=true
 }
 function browse(){
-  if((!follow&&!theater) || draft || (theater&&compactView.matches))return
+  if((!follow&&!theater) || (theater&&compactView.matches))return
   browsing=true
   $('returnLine').hidden=false
   clearTimeout(scrollTimer)
@@ -604,7 +567,6 @@ function updateTimingPreview(ms){
 }
 const compactView=matchMedia('(min-aspect-ratio: 13/10) and (aspect-ratio < 19/10) and (height > 520px)')
 function highlight(ms,hard){
-  if(draft)return
   if(!song.rows.length){if(markers.length)updateTimingPreview(ms);return}
   const next=activeAt(song.rows,ms,song.offset)
   if(next===current){
@@ -657,6 +619,7 @@ function tick(){
   setPlaying(player.playing)
   if(inConcert())selectChapter(ms)
   lightStage(ms,dur)
+  paintScene(ms)
   highlight(ms,hard)
   showPassage(ms)
 }
@@ -665,7 +628,7 @@ setInterval(()=>{if(!document.hidden)tick()},50)
 // browser throttling, buffering, pause and backwards seeks do not add drift.
 if(typeof requestAnimationFrame==='function'){
   const frame=()=>{
-    if(playing&&!scrubbing&&!seekPreview&&!document.hidden&&current>=0&&!draft&&useFill()){
+    if(playing&&!scrubbing&&!seekPreview&&!document.hidden&&current>=0&&useFill()){
       paintCurrent(Math.round(player.time*1000))
     }
     requestAnimationFrame(frame)
@@ -681,11 +644,10 @@ function offsetLabel(ms){
 function refreshOffset(){
   previewIndex=-1
   const first=knownFirst()
-  $('calibration').hidden=!!draft
   $('undoAlign').hidden=!undoPoint
-  $('alignFirst').disabled=first==null&&(inConcert()||!job)
+  $('alignFirst').disabled=first==null
   $('alignTip').textContent=first==null?
-    (song.anchor!=null?'首句已記錄 '+clock(song.anchor,2):job?tipDefault:'找到時間碼後即可校準'):
+    (song.anchor!=null?'首句已記錄 '+clock(song.anchor,2):'暫無時間碼'):
     song.anchor!=null?'首句已對齊 '+clock(first+song.offset,2):tipDefault
   if(liveTimings())$('alignTip').textContent=partShift()?'本段已調整 '+offsetLabel(partShift()):'聽到本段第一句時按一下'
   label($('alignFirst'),liveTimings()?'把本段第一句移至目前位置':'把第一句移至目前位置')
@@ -714,7 +676,6 @@ function changeOffset(ms,remember=true){
 }
 click('alignFirst',()=>{
   if(!player.ready)return toast('請先啟動播放器，聽到第一句時再按。')
-  if(draft)return
   const value=calibratedShift(knownFirst(),player.time)
   if(liveTimings()){
     const prev=partShift()
@@ -725,13 +686,7 @@ click('alignFirst',()=>{
     }
     return
   }
-  if(value==null){
-    if(!job)return
-    undoPoint={anchor:song.anchor,offset:song.offset,empty:true}
-    song.anchor=Math.round(player.time*1000)
-    save();refreshOffset()
-    return toast('已記錄第一句，找到同步歌詞後會自動套用。')
-  }
+  if(value==null)return
   if(Math.abs(value)>3600000)return toast('偏移超過一小時，請先檢查歌詞版本。')
   undoPoint={anchor:song.anchor,offset:song.offset,empty:!song.rows.length}
   stopBrowsing()
@@ -765,17 +720,12 @@ function renderLyrics(){
   $('emptyTitle').hidden=!!markers.length
   $('empty').hidden=!empty
   $('list').hidden=empty
-  $('normalActions').hidden=false
-  $('calibration').hidden=false
-  $('lyricsTitle').textContent='同步歌詞'
-  $('emptyTitle').textContent=preset?'套用中文譯詞':'同步中文歌詞'
-  $('emptyDesc').textContent=access.error?'預存歌詞暫時無法載入，請重新整理。':preset?'這是演唱時間預覽。取得歌詞後會在這裡逐句顯示。':'可手動搜尋其他版本，或匯入 LRC、SRT、VTT 字幕檔。'
-  $('import').innerHTML='<i>'+icon(preset?'translate':'upload')+'</i>'+(preset?'貼上譯詞':'匯入歌詞')
-  $('edit').innerHTML='<i>'+icon('edit')+'</i>'+(empty?'編輯資料':'編輯歌詞')
+  $('emptyTitle').textContent='暫無同步歌詞'
+  $('emptyDesc').textContent=access.error?'歌庫暫時無法載入，請重新整理。':preset?'演唱時間預覽':'請選擇其他歌曲或版本。'
   $('export').disabled=empty
   for(const k of ['early','late','delta'])$(k).disabled=knownFirst()==null
   $('follow').disabled=empty
-  $('more').querySelector('[data-act=reset]').hidden=song.id!==demoId
+  $('more').querySelector('[data-act=download]').disabled=empty
   nodes=song.rows.map((entry,i)=>{
     const b=action('verse','','',()=>jump(song.rows[i].at+song.offset))
     const bars=el('span','bars')
@@ -794,7 +744,7 @@ function renderLyrics(){
   highlight(lastMs,true)
 }
 function exportLyrics(){
-  if(!song.rows.length || draft)return toast('請先儲存已標記時間的歌詞。')
+  if(!song.rows.length)return
   const raw=encodeLrc(song.rows,song.offset)
   const blob=new Blob(['\ufeff'+raw+'\r\n'],{type:'text/plain;charset=utf-8'})
   const a=el('a')
@@ -821,405 +771,29 @@ for(const [id,control] of [['speedMenu','speed'],['more','moreButton']]){
     menu.style.top=clamp(rect.bottom+menu.offsetHeight+12<innerHeight?rect.bottom+6:rect.top-menu.offsetHeight-6,10,innerHeight-menu.offsetHeight-10)+'px'
   })
 }
-on('more','click',async e=>{
-  const act=e.target.closest('[data-act]')?.dataset.act
-  if(!act)return
-  $('more').hidePopover()
-  if(act==='tap')return song.rows.length?beginMark(song.rows,song.title,song.artist,true):openEditor('input')
-  if(act==='file'){openEditor('input');$('file').click()}
-  if(act==='text')openEditor('pair')
-  if(act==='find')openEditor('find')
-  if(act==='download')exportLyrics()
-  if(act==='reset' && await ask('還原示範曲？','這會將示範曲的歌詞和時間回復至預設值。')){
-    library[demoId]={...freshSong(demoId),favorite:song.favorite}
-    put('songs',library);load(demoId)
+on('more','click',e=>{
+  if(e.target.closest('[data-act=download]')){
+    $('more').hidePopover()
+    exportLyrics()
   }
 })
-
-/* Editing is isolated from playback until the user accepts a complete draft. */
-const error=msg=>{$('editError').hidden=!msg;$('editError').textContent=msg||''}
-function rawFor(rows) {
-  if(rows.length && rows.every(r=>r.end!=null))return encodeCaptions(rows)
-  return encodeLrc(rows)
-}
-function openEditor(tab='input'){
-  if(draft)return
-  stopAuto(true)
-  editing=song.id
-  incomingName=''
-  editorOrigin=rawFor(song.rows)
-  $('raw').value=editorOrigin
-  $('translation').value=''
-  $('editTitle').value=song.title
-  $('editArtist').value=song.artist
-  $('query').value=videoIndex.has(song.id)?'IU '+videoIndex.get(song.id).track.title:song.title==='YouTube 影片'||song.id===demoId?'':song.title
-  $('results').replaceChildren()
-  $('pairPreview').hidden=true
-  if(!$('editor').open)$('editor').showModal()
-  updateInput()
-  showTab(tab)
-}
-function updateInput() {
-  error()
-  const value=$('raw').value
-  editorRows=[]
-  if(!value.trim()) {
-    $('parseHint').textContent='支援 LRC、SRT、VTT、TXT 及逐字稿'
-    $('apply').textContent='儲存資料'
-  }else try{
-    const data=parseLyrics(value)
-    const timed=data.format!=='純文字'
-    if(timed)editorRows=data.rows
-    $('parseHint').textContent=data.format+' · '+data.rows.length+' 句'+(timed?' · 已有時間碼':' · 邊聽邊標記時間')
-    $('apply').textContent=timed?'儲存歌詞':'開始打點'
-  }catch(err){$('parseHint').textContent=err.message;$('apply').textContent='檢查歌詞'}
-}
-function pairLines(){return $('translation').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
-function updatePair(){
-  const lines=pairLines()
-  $('pairCount').textContent=lines.length+' 行譯詞 ／ '+pairRows.length+' 個時間點'
-  $('pairPreview').hidden=true
-  $('previewPair').textContent='預覽時間'
-  $('previewPair').disabled=!pairRows.length||!lines.length
-  error()
-}
-function showTab(tab){
-  activeTab=tab;error()
-  const isPair=tab==='pair'
-  $('editInput').hidden=tab!=='input'
-  $('editPair').hidden=!isPair
-  $('editSearch').hidden=tab!=='find'
-  $('editorFoot').hidden=tab==='find'
-  $('editTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab))
-  if(tab==='input'){updateInput();$('raw').focus()}
-  else if(isPair){
-    const preset=timeline.get(song.id)
-    const useSavedMap=song.pairMap?.length && ($('raw').value===editorOrigin||!editorRows.length)
-    pairRows=useSavedMap?song.pairMap:editorRows.length?editorRows:song.rows.length?song.rows:preset?preset.map(n=>({text:'',at:Math.round(n*1000),end:null})):[]
-    if(useSavedMap && !$('translation').value){
-      const wordsByTime=new Map(song.rows.map(r=>[r.at,r.text]))
-      const last=song.rows.at(-1)?.at
-      $('translation').value=pairRows.filter(r=>r.at<=last).map(r=>wordsByTime.get(r.at)||'-').join('\n')
-    }
-    newPair=editorRows.length>0 && $('raw').value!==editorOrigin || !song.rows.length
-    const isTemplate=!!preset && !editorRows.length&&!song.rows.length
-    $('apply').textContent='套用譯詞'
-    $('pairHint').textContent=pairRows.length?(isTemplate?'使用《'+song.title+'》'+videoIndex.get(song.id).version.label+'的參考時間。':'沿用現有歌詞的時間碼。')+'按原來順序貼上，可先試前幾行。缺句請以半形減號「-」佔一行。':'請先在「貼上或匯入」加入有時間的歌詞，或在「搜尋歌詞」選用一個同步版本。'
-    $('useEditorText').hidden=!$('raw').value.trim()||!!editorRows.length
-    updatePair()
-    $('translation').focus()
-  }else $('query').focus()
-}
-click('import',()=>openEditor(timeline.has(song.id)?'pair':'input'))
-click('edit',()=>openEditor())
-click('find',()=>openEditor('find'))
-on('editTabs','click',e=>{if(e.target.dataset.tab)showTab(e.target.dataset.tab)})
-click('clearText',()=>{$('raw').value='';incomingName='';updateInput();$('raw').focus()})
-on('raw','input',updateInput)
-on('translation','input',updatePair)
-click('useEditorText',()=>{$('translation').value=$('raw').value;updatePair()})
-click('previewPair',()=>{
-  const preview=$('pairPreview')
-  if(!preview.hidden){preview.hidden=true;$('previewPair').textContent='預覽時間';return}
-  const lines=pairLines()
-  preview.replaceChildren(...pairRows.slice(0,Math.min(lines.length+1,pairRows.length)).map((r,i)=>{
-    const item=el('div','pairLine')
-    item.append(el('time','',clock(r.at,2)),el('b','',lines[i]||'…'))
-    if(r.text)item.append(el('span','',r.text))
-    return item
-  }))
-  preview.hidden=false
-  $('previewPair').textContent='收起預覽'
-  $('pairPreview').scrollIntoView({block:'nearest'})
-})
-function clearAutomatic(){
-  stopAuto()
-  delete song.auto
-  song.keepManual=true
-  delete song.anchor
-  undoPoint=null
-  showOriginal=false
-  $('lookup').hidden=true
-}
-function storeEdit(rows,title,artist,kind,offset=0){
-  clearAutomatic()
-  song={...song,rows,title,artist,kind,offset}
-  const saved=save();updateTitle();stopBrowsing();renderLyrics();tick()
-  if(saved)toast('已套用 '+rows.length+' 句歌詞')
-}
-click('apply',async()=>{
-  if(editing!==song.id)return
-  try{
-    let title=$('editTitle').value.trim()||incomingName||song.title
-    let artist=$('editArtist').value.trim()
-    if(activeTab==='pair'){
-      if($('translation').value.length>1500000)throw Error('譯詞太長，請使用 1.5 MB 以內的文字。')
-      const text=pairLines()
-      if(!pairRows.length)throw Error('目前未有時間碼。請先匯入同步歌詞或使用純文字逐句打點。')
-      if(!text.length||text.every(s=>s==='-'))throw Error('請先輸入中文譯詞。')
-      if(text.length>pairRows.length)throw Error('譯詞比時間點多 '+(text.length-pairRows.length)+' 行。請合併分行，或改用逐句打點。')
-      const partial=text.length<pairRows.length
-      if(partial && !await ask('只套用前 '+text.length+' 行？','時間軸有 '+pairRows.length+' 句。其餘時間不顯示歌詞。若中途有缺句，請先用「-」佔位，以免後續歌詞錯位。'))return
-      const translated=replaceLines(pairRows.slice(0,text.length),text)
-      let rows=[]
-      translated.forEach((r,i)=>{
-        if(r.text!=='-'){
-          if(!r.end && pairRows[i+1] && (i===text.length-1 || text[i+1]==='-'))r.end=pairRows[i+1].at
-          if(!r.end && Math.round(timeline.get(song.id)?.at(-1)*1000)===r.at && !pairRows[i+1])r.end=r.at+3500
-          rows.push(r)
-        }
-      })
-      const originalMap=pairRows.map(r=>({at:r.at,end:r.end,text:''}))
-      const oldOffset=newPair&&editorRows.length?0:song.offset
-      $('editor').close()
-      song.pairMap=originalMap
-      storeEdit(rows,title,artist,'paired',oldOffset)
-      return
-    }
-    const raw=$('raw').value
-    if(!raw.trim()){
-      if(song.rows.length && !await ask('移除這首歌的歌詞？','此影片的原有歌詞及微調將一併清除。'))return
-      delete song.pairMap
-      $('editor').close()
-      clearAutomatic()
-      song={...song,rows:[],title,artist,offset:0,kind:'none'}
-      save();renderLyrics();updateTitle();setLookup('可按歌名重新搜尋。','自動搜尋');toast('已儲存影片資料')
-      return
-    }
-    const parsed=parseLyrics(raw)
-    if(parsed.title && title===song.title)title=parsed.title.slice(0,160)
-    if(parsed.artist && artist===song.artist)artist=parsed.artist.slice(0,100)
-    $('editor').close()
-    if(parsed.format==='純文字')return beginMark(parsed.rows,title,artist,false)
-    const sameTimeline=parsed.rows.length===song.rows.length && parsed.rows.every((r,i)=>r.at===song.rows[i].at)
-    if(!sameTimeline)delete song.pairMap
-    storeEdit(parsed.rows,title,artist,parsed.format,sameTimeline?song.offset:0)
-  }catch(e){error(e.message)}
-})
-click('pick',()=>$('file').click())
-async function receiveFile(file){
-  if(!file || draft)return
-  if(!$('editor').open)openEditor()
-  showTab('input')
-  if(file.size>1500000 || !/\.(txt|lrc|vtt|srt)$/i.test(file.name)){error('請選擇 1.5 MB 以內的 LRC、SRT、VTT 或 TXT 文字檔。');return}
-  const id=song.id
-  try{
-    const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
-    if(id!==song.id || !$('editor').open)return
-    $('raw').value=raw
-    incomingName=file.name.replace(/\.[^.]+$/,'').slice(0,160)
-    if($('editTitle').value==='YouTube 影片')$('editTitle').value=incomingName
-    updateInput()
-  }catch{error('無法辨識這個檔案。請另存為 UTF-8 或直接貼上文字。')}
-}
-on('file','change',()=>{receiveFile($('file').files[0]);$('file').value=''})
-window.addEventListener('dragover',e=>{
-  if(e.dataTransfer.types.includes('Files')){e.preventDefault();if(!draft)document.body.classList.add('dragging')}
-})
-window.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging')})
-window.addEventListener('drop',e=>{
-  if(!e.dataTransfer.files.length)return
-  e.preventDefault();document.body.classList.remove('dragging')
-  if(!document.querySelector('dialog[open]:not(#editor)'))receiveFile(e.dataTransfer.files[0])
-})
-let searchAfter=get('cooldown',0),queue=Promise.resolve()
-function searchAPI(query,signal){
-  const task=queue.then(async()=>{
-    signal.throwIfAborted()
-    const pause=searchAfter-Date.now()
-    if(pause>800)throw Error('LRCLIB 暫時繁忙，請稍後再試。')
-    if(pause>0)await new Promise(r=>setTimeout(r,pause))
-    signal.throwIfAborted()
-    try{
-      const endpoint=query.id?'get/'+query.id:'search?'+new URLSearchParams(query)
-      const data=await getJson('https://lrclib.net/api/'+endpoint,signal,{'Lrclib-Client':'Tingmo v2.0 ('+location.origin+')'})
-      if(query.id)return data?.id===query.id?[data]:[]
-      if(!Array.isArray(data))throw Error('LRCLIB 暫時無法回應。')
-      return data
-    }catch(e){
-      if(e.status===429||e.status===503){
-        const delay=Number(e.retry)*1000 || (Date.parse(e.retry)-Date.now()) || 60000
-        searchAfter=Date.now()+Math.max(1000,delay)*1.15
-        put('cooldown',searchAfter)
-        throw Error('LRCLIB 暫時繁忙，請稍後再試。')
-      }
-      throw e
-    }finally{searchAfter=Math.max(searchAfter,Date.now()+400)}
-  })
-  queue=task.catch(()=>{})
-  return task
-}
-on('searchForm','submit',async e=>{
-  e.preventDefault()
-  if($('runSearch').disabled)return
-  const q=$('query').value.trim()
-  if(!q){error('請先輸入歌名。');return}
-  if(Date.now()<searchAfter){error('請在 '+Math.ceil((searchAfter-Date.now())/1000)+' 秒後再搜尋。');return}
-  error()
-  const token=++searchToken
-  $('runSearch').disabled=true
-  $('results').textContent='正在搜尋同步歌詞…'
-  const controller=new AbortController()
-  const timer=setTimeout(()=>controller.abort(),12000)
-  try{
-    const matches=await searchAPI({q},controller.signal)
-    if(token!==searchToken)return
-    const results=matches.filter(t=>t.syncedLyrics?.trim()||t.plainLyrics?.trim()).sort((a,b)=>Number(!!b.syncedLyrics)-Number(!!a.syncedLyrics))
-    $('results').replaceChildren()
-    if(!results.length){$('results').textContent='找不到歌詞。請嘗試簡短歌名，或自行貼上歌詞。';return}
-    for(const item of results){
-      const b=action('result','','',()=>{
-        $('raw').value=item.syncedLyrics||item.plainLyrics
-        $('editTitle').value=(item.trackName||song.title).slice(0,160)
-        $('editArtist').value=(item.artistName||'').slice(0,100)
-        showTab('input')
-      })
-      const name=el('span','',item.trackName)
-      name.append(el('small','',[item.artistName,item.albumName,clock(item.duration*1000)].filter(Boolean).join(' · ')))
-      b.append(name,el('span','',item.syncedLyrics?'已同步':'純文字'))
-      $('results').append(b)
-    }
-  }catch(err){
-    if(token===searchToken){
-      $('results').textContent=''
-      error(err.message.startsWith('LRCLIB')?err.message:'未能連接 LRCLIB。可改用貼上歌詞或匯入字幕檔。')
-    }
-  }finally{
-    clearTimeout(timer)
-    searchAfter=Math.max(searchAfter,Date.now()+400)
-    $('runSearch').disabled=false
-  }
-})
-on('editor','close',()=>{searchToken++})
-
-/* Line-by-line timing. Each mark can be reversed and edited before committing. */
-let markMeta,markNodes=[],lineIndex=0
-function beginMark(rows,title,artist,existing){
-  if(theater)setTheater(false)
-  $('theater').disabled=true
-  stopAuto()
-  $('lookup').hidden=$('calibration').hidden=true
-  draft=rows.map(r=>({...r}))
-  draftOriginalMode=existing
-  markMeta={title,artist}
-  history=[]
-  stopBrowsing()
-  $('normalActions').hidden=$('syncTools').hidden=$('list').hidden=$('empty').hidden=true
-  $('tapActions').hidden=$('tapTools').hidden=$('draft').hidden=$('tapHint').hidden=false
-  $('lyricsTitle').textContent='逐句打點'
-  $('tapHint').textContent='先播放，聽到每句開頭便按空白鍵。點選句子可重標，點時間可輸入秒數。'
-  $('export').disabled=true
-  markNodes=draft.map((r,i)=>{
-    const row=el('div','tapRow')
-    const t=action('timing','','',()=>editTime(i))
-    label(t,'更改第 '+(i+1)+' 句時間')
-    const s=action('selectLine','',r.text,()=>selectMark(i))
-    const preview=action('previewCue','play','',()=>{jump(draft[i].at+markOffset());player.play()})
-    label(preview,'試聽第 '+(i+1)+' 句')
-    row.append(t,s,preview)
-    return row
-  })
-  $('draft').replaceChildren(...markNodes)
-  selectMark(existing?Math.max(current,0):0)
-  if(!existing){player.pause();if(player.ready)jump(0)}
-  if(innerWidth<=900)$('tapTools').scrollIntoView({block:'nearest'})
-}
-const markOffset=()=>draftOriginalMode?song.offset:0
-function selectMark(index) {
-  markIndex=index
-  $('undo').disabled=!history.length
-  const complete=draft.every(r=>r.at!=null)
-  const done=index>=draft.length
-  $('stampText').textContent=done?'完成打點':'標記第 '+(index+1)+' / '+draft.length+' 句'
-  $('saveTap').textContent='完成'
-  if(done && complete)$('tapHint').textContent='所有句子已標記。可逐句試聽，或按「完成」儲存。'
-  else if(!complete)$('tapHint').textContent='先播放，聽到每句開頭便按空白鍵。點選句子可重標，點時間可輸入秒數。'
-  markNodes.forEach((node,i)=>{
-    node.classList.toggle('selected',i===index)
-    node.children[0].textContent=draft[i].at==null?'--:--.--':clock(draft[i].at,2)
-    node.children[2].disabled=draft[i].at==null
-  })
-  const row=markNodes[Math.min(draft.length-1,index)]
-  if(row)$('draft').scrollTop=row.offsetTop-$('draft').clientHeight*.38
-}
-function mark(i,ms,advance=true){
-  if(!validMark(draft,i,ms))return '時間必須在前後兩句之間。請拖動影片或點選其他句子。'
-  if(player.duration && ms+markOffset()>player.duration*1000+100)return '時間超出了影片長度。'
-  history.push({i,old:{...draft[i]}})
-  const row=draft[i]
-  row.at=ms
-  if(row.end!=null && row.end<=ms)row.end=null
-  let next=advance?i+1:i
-  if(next>=draft.length && draft.some(r=>r.at===null))next=draft.findIndex(r=>r.at===null)
-  selectMark(next)
-  return ''
-}
-function stamp(){
-  if(!draft)return
-  if(markIndex>=draft.length)return finishMark(true)
-  if(!player.ready){toast('播放器尚未就緒，你可以點時間直接輸入。');return}
-  const problem=mark(markIndex,Math.round(player.time*1000)-markOffset())
-  if(problem)toast(problem)
-}
-click('stamp',stamp)
-click('undo',()=>{
-  if(!history.length)return
-  const {i,old}=history.pop()
-  draft[i]=old;selectMark(i)
-})
-function editTime(i){
-  lineIndex=i
-  $('lineWords').textContent=draft[i].text
-  $('lineError').hidden=true
-  $('lineTime').value=clock(draft[i].at??Math.max(0,Math.round(player.time*1000)-markOffset()),3)
-  $('lineDialog').showModal();$('lineTime').select()
-}
-click('now',()=>$('lineTime').value=clock(Math.max(0,Math.round(player.time*1000)-markOffset()),3))
-on('lineForm','submit',e=>{
-  e.preventDefault()
-  const ms=toMs($('lineTime').value)
-  const problem=ms==null?'時間格式不正確，請輸入分:秒或秒數。':mark(lineIndex,ms,false)
-  if(problem){$('lineError').hidden=false;$('lineError').textContent=problem;return}
-  $('lineDialog').close()
-})
-function finishMark(accept){
-  const rows=draft
-  if(!rows)return
-  const missing=rows.findIndex(r=>r.at==null)
-  if(accept && missing!==-1){selectMark(missing);toast('第 '+(missing+1)+' 句還沒有時間，請先補上。');return}
-  const offset=markOffset()
-  draft=null
-  $('theater').disabled=false
-  markNodes=[];history=[]
-  $('draft').replaceChildren()
-  $('tapActions').hidden=$('tapTools').hidden=$('draft').hidden=$('tapHint').hidden=true
-  $('syncTools').hidden=false
-  if(accept){
-    delete song.pairMap
-    storeEdit(rows,markMeta.title,markMeta.artist,'tap',offset)
-  }else {renderLyrics();showSaved()}
-}
-click('saveTap',()=>finishMark(true))
-click('cancelTap',()=>leaveDraft())
-
 function showLibrary(view='all'){
   $('libraryTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.view===view))
-  const ids=[...new Set([...builtins,...Object.keys(library).filter(known)])]
-  const items=ids.map(readSong).filter(x=>view==='all'||x.favorite).sort((a,b)=>(b.updated||0)-(a.updated||0))
+  const ids=[...new Set([song.id,...builtins,...Object.keys(library).filter(known)])]
+  const items=ids.map(id=>id===song.id?song:readSong(id)).filter(x=>view==='all'||x.favorite).sort((a,b)=>(b.updated||0)-(a.updated||0))
   const container=$('songs')
   container.replaceChildren()
-  if(!items.length&&q&&matchConcert)return
   if(!items.length){container.append(el('p','','按歌曲旁邊的愛心，就可以在這裡快速找到它。'));return}
   for(const s of items){
     const row=el('div','song')
-    const open=action('songPick','','',()=>{$('collection').close();load(s.id)})
+    const open=action('songPick','','',()=>{$('collection').close();openRecording(s.id)})
     open.setAttribute('aria-current',s.id===song.id)
     const left=el(s.id===demoId?'img':'div','songIcon')
     if(s.id===demoId){left.src='sea.webp';left.alt=''}
     else left.innerHTML='<i>'+icon('music')+'</i>'
     const info=el('span')
     info.append(el('b','',s.title),el('small','',[
-      s.title==='YouTube 影片'?s.id:s.artist,
+      s.id===demoId?'I2U · 516Hz':s.title==='YouTube 影片'?s.id:s.artist,
       s.rows.length?s.rows.length+' 句':timeline.has(s.id)?timeline.get(s.id).length+' 個參考時間點':'尚未加入歌詞'
     ].filter(Boolean).join(' · ')))
     open.append(left,info)
@@ -1236,9 +810,8 @@ function showLibrary(view='all'){
     if(!builtins.includes(s.id)){
       const remove=action('iconbtn','trash','',async()=>{
         if(!await ask('從歌庫移除？','「'+s.title+'」的本機歌詞和時間設定也會移除。'))return
-        if(song.id===s.id && !await leaveDraft())return
         delete library[s.id];put('songs',library)
-        if(song.id===s.id)await load(demoId)
+        if(song.id===s.id)load(demoId)
         showLibrary(view)
       })
       label(remove,'移除 '+s.title);row.append(remove)
@@ -1255,11 +828,10 @@ document.addEventListener('keydown',e=>{
   if(e.target.closest('input:not([type=range]),textarea,select,[contenteditable]'))return
   if(e.code==='KeyT'){if(!e.repeat)setTheater(!theater);e.preventDefault();return}
   if(e.target.closest('input'))return
-  if(e.code==='Space' && e.target.closest('button') && e.target.matches(':focus-visible') && !draft && e.target.closest('nav,footer,.lyricsHead,.under,.albums,.lookup,.calibration,.notice,.versions,.theaterButton,.cinemaTools,.albumScene'))return
-  const commands={Space:()=>{if(!e.repeat)draft?stamp():togglePlay()},ArrowLeft:()=>jump(lastMs-5000),ArrowRight:()=>jump(lastMs+5000),ArrowUp:()=>byLine(-1),ArrowDown:()=>byLine(1)}
+  if(e.code==='Space' && e.target.closest('button') && e.target.matches(':focus-visible') && !e.target.matches('.verse,#play,#cover,#poster'))return
+  const commands={Space:()=>{if(!e.repeat)togglePlay()},ArrowLeft:()=>jump(lastMs-5000),ArrowRight:()=>jump(lastMs+5000),ArrowUp:()=>byLine(-1),ArrowDown:()=>byLine(1)}
   if(commands[e.code]){e.preventDefault();commands[e.code]()}
 })
-window.addEventListener('beforeunload',e=>{if(draft&&history.length){e.preventDefault();e.returnValue=''}})
 // The song picker and per-recording controls share the same video IDs.
 function external(version,title,compact=false){
   const a=el('a')
@@ -1271,19 +843,20 @@ function external(version,title,compact=false){
   }else a.textContent='前往 YouTube'
   return a
 }
-async function openRecording(id,album){
+function openRecording(id,album){
   if(id!==song.id){
-    if(!await load(id,null,true,album))return
+    if(!load(id,{album}))return
   }else if(album&&album!==playingAlbum&&album.tracks.includes(videoIndex.get(id)?.track)){
     playingAlbum=album
     renderAlbum(album)
+    renderSequence()
     put('last',id)
     put('lastAlbum',album.name)
     updateTitle()
     renderVersions()
     align(current,true)
   }
-  $('main').scrollIntoView({block:'start'})
+  window.scrollTo(0,0)
 }
 function versionButton(track,v,album){
   const btn=action('chooseVersion','',v.label,()=>openRecording(v.id,album))
@@ -1294,7 +867,7 @@ function versionButton(track,v,album){
 function sharePreview(){
   const at=$('sharePosition').checked?Number($('sharePosition').value):startAt(song.id)
   $('shareAddress').value=shareURL(physicalId(song.id),at,theater).href
-  $('shareDetails').textContent=songKey(song.id)?'朋友開啟連結即可看到預存歌詞。你的個人修改、收藏和校準不會分享。':'連結會開啟這段影片，不包括你自行加入的歌詞或設定。'
+  $('shareDetails').textContent=songKey(song.id)?'朋友開啟連結即可看到預存歌詞。收藏和校準不會分享。':'連結只會開啟影片，不包括個人設定。'
 }
 function openShare(){
   $('shareTrack').textContent=part?.title??song.title
@@ -1333,8 +906,8 @@ function renderVersions(){
     if(versions.length>1)group.append(...versions.map(v=>versionButton(record.track,v,playingAlbum)))
   }
   if(record)group.append(el('span','channel',record.version.channel))
-  if(!localMode)group.append(action('shareTrack','','分享歌曲',openShare))
-  else if(!comparing){
+  if(!localMode&&(record||inConcert()))group.append(action('shareTrack','','分享歌曲',openShare))
+  else if(localMode&&!comparing){
     const check=el('a','shareTrack','播放對照')
     check.href=comparisonURL(physicalId(song.id)).href
     check.target='_blank';check.rel='noopener'
@@ -1446,197 +1019,42 @@ on('trackQuery','input',renderTracks)
 makeCovers()
 prepareProgram()
 
-function setLookup(text,action='',busy=false){
-  $('lookup').hidden=!text||!!draft
-  $('statusText').textContent=text
-  const link=$('recordLink')
-  const referenceId=song.auto?.sourceId||pinnedLyrics(song.id)
-  link.hidden=inConcert()||!referenceId||busy||!!draft
-  if(!link.hidden){
-    const fan=referenceId===-2012
-    link.href=fan?'https://imchosun.blogspot.com/2013/01/lyric-iu-uaena-song.html':'https://lrclib.net/tracks/'+referenceId
-    link.title=fan?'查看韓文分行來源':'查閱 LRCLIB 記錄'
-  }
-  $('lookup').classList.toggle('busy',busy)
-  $('runAuto').hidden=!action
-  $('runAuto').textContent=action
-  $('langSwitch').hidden=!song.auto?.done||!!song.auto?.onlyEnglish
-  $('langSwitch').textContent=showOriginal?'繁中＋英文':'原文'
-  syncCinemaLanguage()
-}
-function syncCinemaLanguage(){
-  $('cinemaLang').hidden=$('lookup').hidden||$('langSwitch').hidden
-  $('cinemaLang').textContent=showOriginal?'繁中':'原文'
-}
-function showSaved(){
-  const a=song.auto
-  if(!a){
-    if(song.rows.length||song.id===demoId)setLookup('')
-    else setLookup('尚未搜尋中文歌詞。','自動搜尋')
-    return
-  }
-  if(a.saved){
-    if(inConcert())return setLookup((showOriginal?'原文':'繁中重譯 · 保留英文')+' · 已預存 · 現場估時')
-    const rhythm=song.rows.some(r=>r.beats?.length)?'原唱節奏':'逐句計時'
-    const label=a.onlyEnglish?'英文原句':showOriginal?'原文':a.edition==='context-v1'?'繁中重譯 · 保留英文':'繁中機譯 · 保留英文'
-    return setLookup(label+' · 已預存 · '+rhythm+(a.alignment?' · '+a.alignment:''))
-  }
-  const note=a.paired?' · 參考時間':''
-  const adjusted=a.shifted && song.anchor==null?' · 已預校首句':''
-  if(a.noTranslation)return setLookup('英文原句 · 同步歌詞')
-  if(a.zh)return setLookup('LRCLIB · 中文歌詞'+note+adjusted)
-  if(a.complete)return setLookup('LRCLIB · '+(showOriginal?'原文':a.used.join('、')+' 機譯')+note+adjusted)
-  const progress=a.done?'已翻譯 '+a.done+' / '+a.total+' 句':'保留同步原文'
-  setLookup([a.problem||'LRCLIB',progress].join(' · '),'重試翻譯')
-}
-function stopAuto(report=false){
-  awaitingTitle=false
-  if(!job)return
-  job.abort()
-  job=null
-  if(report){showSaved();refreshOffset()}
-}
-function updateWords(){
-  const rows=showOriginal?song.auto.original:song.rows
-  stopFill(nodes[current])
-  nodes.forEach((node,i)=>{node.querySelector('.word').textContent=rows[i].text})
-  beginPainting()
-  align(current,true)
-  $('langSwitch').hidden=!song.auto.done
-  $('langSwitch').textContent=showOriginal?'繁中＋英文':'原文'
-  syncCinemaLanguage()
+function syncLanguage(){
+  const hide=!song.auto?.original?.length||!song.auto.done||song.auto.onlyEnglish
+  $('langSwitch').hidden=$('cinemaLang').hidden=!!hide
+  $('langSwitch').textContent=$('cinemaLang').textContent=showOriginal?'繁中':'原文'
 }
 click('langSwitch',()=>{
   showOriginal=!showOriginal
-  updateWords()
-  if(!job)showSaved()
+  stopFill(nodes[current])
+  nodes.forEach((node,i)=>{node.querySelector('.word').textContent=displayText(i)})
+  beginPainting()
+  align(current,true)
+  syncLanguage()
 })
-async function getMeta(signal){
-  if(videoIndex.has(song.id))return identify(song.id,'')
-  if(song.artist&&song.artist!=='YouTube'&&song.title!=='YouTube 影片')return identify(song.id,song.title,song.artist)
-  try{
-    const info=await readVideo(song.id,signal)
-    if(info)return info
-  }catch{signal.throwIfAborted()}
-  for(let i=0;i<15;i++){
-    signal.throwIfAborted()
-    const data=player.yt?.getVideoData?.()
-    const title=data?.title||videoTitle||(song.title==='YouTube 影片'?'':song.title)
-    if(title)return identify(song.id,title,data?.author||'')
-    await new Promise(r=>setTimeout(r,200))
-  }
-  return null
-}
-async function autoLyrics(){
-  if(inConcert()){if(canPreferSaved(song)&&!job)preferCached();return}
-  if(draft||song.id===demoId||song.rows.length&&!song.auto)return
-  stopAuto()
-  const controller=new AbortController(),signal=controller.signal
-  job=controller
-  refreshOffset()
-  try{
-    if(!song.rows.length){
-      setLookup('正在辨認歌名及歌手…','',true)
-      const meta=await getMeta(signal)
-      signal.throwIfAborted()
-      if(!meta){
-        awaitingTitle=true
-        setLookup('暫時讀不到歌名。可先播放影片，或在「編輯資料」填寫歌名和歌手。','重試')
-        return
-      }
-      song.title=meta.title
-      song.artist=meta.artist||'YouTube'
-      updateTitle();save()
-      setLookup('正在 LRCLIB 尋找同步中文歌詞…','',true)
-      const match=await findLyrics(meta,searchAPI,signal,()=>player.duration)
-      signal.throwIfAborted()
-      if(!match){
-        setLookup('未找到相符的同步歌詞。可按「搜尋歌詞」選擇其他版本。','重試')
-        return
-      }
-      delete song.keepManual
-      song.kind='auto'
-      song.rows=match.rows
-      song.offset=initialShift(song.id,song.rows,song.anchor,match.sourceId)
-      song.auto={zh:match.zh,sourceId:match.sourceId,paired:match.paired,shifted:!!song.offset,
-        original:match.zh?null:match.rows,done:0,complete:match.zh,interrupted:!match.zh}
-      save();renderLyrics();tick()
-      if(match.zh){showSaved();return}
-    }
-    const a=song.auto
-    if(!a?.original)return
-    const online=prefs.cloudTranslate!==false
-    setLookup(online?'正在翻譯 · 裝置或 MyMemory':'正在嘗試裝置翻譯…','',true)
-    const result=await translatePublic(a.original,{signal,online,progress:p=>{
-      if(signal.aborted)return
-      if(p.done>=(a.done||0)){
-        a.done=p.done;a.total=p.total;a.used=p.used
-        song.rows=p.rows
-        updateWords()
-      }
-      setLookup('正在翻譯 · '+(p.used.join('、')||'中文')+' '+p.done+' / '+p.total,'',true)
-    }})
-    signal.throwIfAborted()
-    if(result.done>=a.done){
-      a.done=result.done;a.total=result.total;a.used=result.used;song.rows=result.rows
-    }
-    a.interrupted=false
-    a.noTranslation=!a.total
-    a.complete=a.done===a.total
-    a.problem=result.problem||(!online&&!a.complete?'線上翻譯已關閉':!a.done?'暫無合適譯文':'')
-    updateWords();save();showSaved()
-  }catch(err){
-    if(signal.aborted)return
-    if(song.auto){song.auto.problem='翻譯暫時中斷';save();showSaved()}
-    else setLookup(err.message.startsWith('LRCLIB')?err.message:'未能連接歌詞庫，請稍後再試。','重試')
-  }finally{
-    if(job===controller){job=null;refreshOffset()}
-  }
-}
-click('runAuto',autoLyrics)
 $('ccLanguage').value=prefs.ccLanguage||'zh-Hant'
 on('ccLanguage','change',()=>{
   prefs.ccLanguage=$('ccLanguage').value
   put('prefs',prefs)
   $('ccInfo').textContent='已儲存，下次載入影片時生效。現在播放的影片可直接按 YouTube 的 CC 或設定。'
 })
-for(const key of ['autoSearch','cloudTranslate']){
-  $(key).checked=prefs[key]!==false
-  on(key,'change',()=>{
-    prefs[key]=$(key).checked
-    put('prefs',prefs)
-    if(!prefs[key]&&job)stopAuto(true)
-    if(prefs[key]&&song.id!==demoId&&!draft&&!job&&((!song.rows.length&&key==='autoSearch')||(song.auto&&!song.auto.complete)))autoLyrics()
-  })
-}
-$('deviceKo').hidden=!globalThis.Translator?.create
-click('deviceKo',async()=>{
-  $('deviceKo').disabled=true
-  $('deviceStatus').textContent='正在準備裝置翻譯，首次使用可能需要下載模型。'
-  const ko=await onDevice('ko',true)
-  $('deviceStatus').textContent=ko?'韓文翻譯已就緒。':'此瀏覽器未能啟用韓文翻譯。'
-  $('deviceKo').disabled=!!ko
-  if(ko&&song.auto&&!song.auto.complete&&!draft)autoLyrics()
-})
-
-libraryIndex()
 setLayout()
 const params=new URLSearchParams(location.search)
-const target=videoFrom(params.get('v')||'')
+const requested=videoFrom(params.get('v')||'')
+const target=requested&&known(requested.id)?requested:null
 if(target)target.start=playbackStart(params,target,target.id===concertId?concertLength/1000-1:604800)
 const firstSong=mvId
 setupCheck(target?.id??firstSong)
 const last=get('last',firstSong)
 const rememberedAlbum=get('lastAlbum','')
 const lastAlbum=target?null:albums.find(a=>a.name===rememberedAlbum)
-load(target?segmentId(target.id,target.start):(known(last)&&!comparing?last:firstSong),target?.start||null,false,lastAlbum).then(()=>{
-  if(params.get('theater')==='1'&&location.hash!=='#albums')setTheater(true)
-  const year=Number(params.get('year'))
-  const album=albums.find(a=>a.year===year)
-  if(!target&&album){
-    selectedAlbum=album
-    period=rangeOf(album)
-    renderTracks()
-    if(location.hash==='#albums')$('albums').scrollIntoView({block:'start'})
-  }
-})
+const initialId=target?segmentId(target.id,target.start):(known(last)&&!comparing?last:firstSong)
+load(initialId,{start:target?.start||null,remember:false,album:lastAlbum})
+if(params.get('theater')==='1'&&location.hash!=='#albums')setTheater(true)
+const requestedAlbum=albums.find(a=>a.year===Number(params.get('year')))
+if(!target&&requestedAlbum){
+  selectedAlbum=requestedAlbum
+  period=rangeOf(requestedAlbum)
+  renderTracks()
+}
+if(location.hash==='#albums')$('albums').scrollIntoView({block:'start'})

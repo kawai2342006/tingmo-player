@@ -31,20 +31,12 @@ export function materialise(song,data,revision){
   }
   return result
 }
-const stored=new Map()
+// access.js resolves the full snapshot before the app starts.
 export function primeCache(values){
-  if(!Array.isArray(values))return []
-  const result=[]
+  const index=new Map()
   for(const track of values){
     if(!track?.slug||!track.revision||!track.original?.length||track.translated?.length!==track.original.length||!track.translated.every(Boolean))continue
-    const {slug,revision,sourceId}=track
-    stored.set(slug+'@'+revision,track)
-    result.push({slug,revision,sourceId,done:track.translated.length,total:track.original.length,edition:track.edition,state:'ready'})
+    index.set(track.slug,track)
   }
-  return result
-}
-export async function readCached(key,rev,signal){
-  const token=key+'@'+rev
-  if(stored.has(token))return stored.get(token)
-  throw Error('record not loaded')
+  return index
 }

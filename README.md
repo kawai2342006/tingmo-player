@@ -1,21 +1,28 @@
-# 聽墨 Tingmo ｜ IU 同步歌詞播放器
+# I2U · 516Hz ｜ IU 同步歌詞播放器
 
 [開啟播放器](https://kawai2342006.github.io/tingmo-player/) · [歷年專輯](https://kawai2342006.github.io/tingmo-player/#albums) · [部署記錄](https://github.com/kawai2342006/tingmo-player/actions) · [給新對話的提示](#handoff)
 
-在同一頁看 YouTube 演出和同步歌詞。選歌後按影片中央播放，拖動影片會跳到對應的歌詞，按歌詞亦可跳回該句。按 **T** 進入劇院模式，按 **Esc** 返回。若焦點在 YouTube 內，先點頁面空白處。
+在同一頁看 YouTube 演出和同步歌詞。選歌後按封面或影片中央播放，拖動影片會跳到對應的歌詞，按歌詞亦可跳回該句。按 **T** 進入劇院模式，按 **Esc** 返回。若焦點在 YouTube 內，先點頁面空白處。
+
+## 播放方式
+
+- 「歷年專輯」跳到選曲區，頁頂選單的「播放器」會返回最頂。手機窄屏以向上箭頭顯示。
+- 專輯內按曲序連播，下一首採用歌庫排首位的版本。預設播完最後一首便停下。開啟「接播下一張專輯」會按歌庫由新到舊的順序繼續，到最後一張為止。設定會儲存在目前瀏覽器，單曲循環優先。
+- 上一首和下一首可手動跨專輯，在《Killing Voice》可切換章節。↑ ↓ 仍可切換歌詞，← → 仍可前後跳 5 秒。
+- 2026–2021 共 7 組、30 首，每首有獨立插畫。按播放後原位顯示 YouTube，歌詞旁的動效跟隨影片時間。波紋按鈕可關閉動效，亦會遵從系統的減少動態設定。
 
 ## 前情提要
 
-專案起點是 [IU 應援練起來的 LILAC 頁面](https://iu-fanchant.pages.dev/song/lilac#v=0)。聽墨沿用以影片時間帶動文字的做法，重點放在看表演、看懂歌詞和跟唱。介面採用香港繁體中文，韓文及日文按上下文譯成自然繁中，完整英文句保留唱詞、標點及大小寫。可切換原文、逐字填色、專輯背景與劇院模式。
+專案起點是 [IU 應援練起來的 LILAC 頁面](https://iu-fanchant.pages.dev/song/lilac#v=0)。I2U · 516Hz沿用以影片時間帶動文字的做法，重點放在看表演、看懂歌詞和跟唱。介面採用香港繁體中文，韓文及日文按上下文譯成自然繁中，完整英文句保留唱詞、標點及大小寫。可切換原文、逐字填色、專輯背景與劇院模式。
 
 早期私人版用 Cloudflare Workers 和 D1 存放已整理的譯詞與時間軸。Windows 版曾遇到連接埠和 YouTube 嵌入問題，之後加入 GitHub Pages，讓朋友用同一個 HTTPS 網址收聽。**這個儲存庫的根目錄就是正式網頁**，以 `main` 的 `/ (root)` 發佈。影片仍由 YouTube 提供。GitHub 版使用歌庫快照，無須連接舊站，兩邊日後的修改亦不會自動同步。
 
 ## 普通網址已包含歌詞
 
-任何人打開 [聽墨](https://kawai2342006.github.io/tingmo-player/) 都會自動讀取 [公開歌庫 library.json](library.json)。不必登入、解鎖、貼字幕或等待即時翻譯。選擇「歷年專輯」後，完整載入會顯示 **已預存 143 / 143**。按「原文」可對照，整句英文會保留原唱文字。
+任何人打開 [I2U · 516Hz](https://kawai2342006.github.io/tingmo-player/) 都會自動讀取 [公開歌庫 library.json](library.json)。不必登入、解鎖、貼字幕或等待即時翻譯。選擇「歷年專輯」後，完整載入會顯示 **已預存 143 / 143**。按「原文」可對照，整句英文會保留原唱文字。
 
 - **分享**時按「分享歌曲」複製連結。網址可帶 `v` 影片編號、`t` 開始秒數和 `theater=1` 劇院模式。例子是 [用劇院模式看 Killing Voice 第 13 段](https://kawai2342006.github.io/tingmo-player/?v=wDfqXR_5yyQ&t=1027&theater=1)。
-- **個人資料**留在當前瀏覽器的 localStorage。修改公開歌詞不會同步個人的收藏、手動版本、校準或編輯內容。換瀏覽器或清除儲存前先匯出 LRC。
+- **個人資料**留在當前瀏覽器的 localStorage。修改公開歌詞不會同步個人的收藏、校準或舊版留下的自訂歌詞。換瀏覽器或清除儲存前先匯出 LRC。
 - **舊版本**曾要求完整分享連結。現行 `access.js` 自動清走舊連結的金鑰片段。舊 `library.bin` 只供仍有舊網頁快取的訪客使用，現行網站只讀取 `library.json`，日後請更新 JSON。不要把舊金鑰貼到 GitHub、對話或分享連結。
 - **缺少歌詞**時，先看網頁上方有沒有載入錯誤，並確認瀏覽器 Network 面板的 `library.json` 傳回 JSON。若仍見「開啟預存歌詞」或「一般版」，請強制重新整理，並核對 Pages 部署版本。若只缺個別歌曲，先檢查個人編輯、來源編號及歌曲版本。
 
@@ -37,8 +44,8 @@
 
 ## 從選歌到同步顯示
 
-1. **解析影片。** `core.js` 的 `videoFrom()` 讀取連結或影片編號。`app.js` 的 `load()` 取消上一首的工作，載入對應專輯、版本與播放器。`catalog.js` 分開處理版本編號和真實 YouTube ID，例如 `qLKTlSTdJ5U@last-night-story` 只會把 `@` 前面的部分交給 YouTube。
-2. **選取歌詞。** `access.js` 載入歌庫，`libraryIndex()` 和 `primeCache()` 建立索引。`preferCached()` 經 `songKey()`、`readCached()`、`materialise()` 核對版本和來源。保留使用者已編輯的內容，預存歌詞不需要即時重新翻譯。音源、MV、現場錄音可套用不同預校。
+1. **解析影片。** `core.js` 的 `videoFrom()` 讀取連結或影片編號。`app.js` 的 `load()` 更新專輯、版本與播放器。`catalog.js` 分開處理版本編號和真實 YouTube ID，例如 `qLKTlSTdJ5U@last-night-story` 只會把 `@` 前面的部分交給 YouTube。
+2. **選取歌詞。** `access.js` 載入歌庫，`primeCache()` 建立索引。`presetSong()` 經 `songKey()`、`materialise()` 核對版本和來源。保留舊版已編輯的內容，音源、MV、現場錄音可套用不同預校。
 3. **追蹤時間。** `player.js` 封裝 YouTube IFrame API。`tick()` 在頁面可見時每 50 毫秒讀一次真實播放時間，暫停時亦會檢查拖動。讀取的秒數轉成整數毫秒，`activeAt()` 用二分搜尋找出目前句。遇到已結束的句子，間奏可無高亮。
 4. **反向跳播。** 顯示時使用 `媒體毫秒 − offset`，按句時跳至 `(at + offset) / 1000` 秒。正偏移令歌詞延後。「一鍵校準」以使用者聽到首句時按鍵的位置為錨點，可復原或每次微調 0.1 秒。
 5. **逐字填色與背景。** `requestAnimationFrame` 使用播放器時間更新當前句。`rhythm.js` 優先讀取 `beats`，`karaoke.js` 處理換行、英文詞界和中文字寬。暫停、倍速和向後拖動時均重讀媒體位置，避免用獨立倒數累計進度。
@@ -49,10 +56,11 @@
 | --- | --- | --- |
 | 主頁與劇院模式 | [index.html](index.html)、[app.js](app.js)、[style.css](style.css)、[stage.css](stage.css)、[finish.css](finish.css) | CSS 按此順序載入。切換劇院模式沿用同一 iframe，保持影片及當前句可見 |
 | 專輯、曲目、影片版本 | [catalog.js](catalog.js)、[archive.js](archive.js) | 新舊專輯分開整理。共用錄音沿用相同作品物件，保留版本排序及片段起點 |
-| 專輯風格與動效 | [albums.js](albums.js)、[icons.js](icons.js)、`app.js` 的 `renderAlbum()`、`lightStage()` | 按專輯選字體與色彩。同曲跨專輯可有不同視覺，保留關閉特效及減少動態選項 |
+| 曲序和連播 | [sequence.js](sequence.js)、[player.js](player.js)、`app.js` 的 `changeTrack()` | 按正在播放的專輯計算曲序。搜尋與瀏覽其他專輯不會改動播放順序，接播沿用現有 iframe |
+| 專輯風格與動效 | [albums.js](albums.js)、[scenes.js](scenes.js)、[artwork.js](artwork.js)、[motifs.js](motifs.js) | 專輯決定字體，歌曲的 `slug` 決定色調、佈景及動態主體。歌詞旁的動畫從媒體時間重繪，保留關閉特效及減少動態選項 |
 | YouTube 控制與來源 | [player.js](player.js)、[compare.js](compare.js) | 使用真實網頁來源。保留重試、替代版本、原片連結及本機對照 |
 | 預存歌庫、版本預校 | [access.js](access.js)、[offline.js](offline.js)、[renditions.js](renditions.js) | 核對 `slug`、`sourceId`、`revision`、首末行時間和行數，避免對新錄音沿用舊預校 |
-| 字幕、翻譯和填色 | [core.js](core.js)、[language.js](language.js)、[lookup.js](lookup.js)、[rhythm.js](rhythm.js)、[karaoke.js](karaoke.js) | 保留 LRC、SRT、VTT、手動打點、原文切換及英文原句 |
+| 字幕、翻譯和填色 | [core.js](core.js)、[language.js](language.js)、[rhythm.js](rhythm.js)、[karaoke.js](karaoke.js) | 保留 LRC 匯出、原文切換及英文原句 |
 | 現場合輯 | [medley.js](medley.js)、`app.js` 的 `selectChapter()` | 一條片包含 13 段。章節按原片時間切換，以 `part` 分段校準，不能令相鄰段落一起平移 |
 
 ### 歌庫資料約定
@@ -60,12 +68,12 @@
 - 每份記錄用 `slug` 識別作品或特殊版本。`sourceId` 是歌詞來源編號，與 YouTube 影片編號不同。`revision` 標示這一份的資料修訂。此次匯入的版本為 `context-v1`。
 - `original[i]` 包含 `at`、`text`，可帶 `end`、`beats` 和合輯的 `part`。`translated[i]` 與它一對一配對。時間採用整數毫秒，節拍相對該句開始。時間須嚴格遞增，避免刪行造成其後整首錯配。
 - `renditions.js` 先核對來源行數和首末行時間，再按段套用偏移或截取現場節錄。若一首歌開始正確、中段起偏移，先查 MV 是否加插劇情，勿只改整首的固定偏移。
-- 新影片未有預存記錄時，可按設定經 YouTube 標題或 oEmbed 辨識歌曲，再由 LRCLIB 尋找匹配時間軸。裝置翻譯或 MyMemory 只用於搜尋所得的公開歌詞。手動輸入和匯入的歌詞不得自動傳送至翻譯服務。YouTube CC 和頁面同步歌詞各自獨立。
+- 歌曲及時間軸由維護者預先整理。前台保留原文切換、個人微調和 LRC 匯出。YouTube CC 和頁面同步歌詞各自獨立。
 
 
 ### 日後怎樣修改歌庫
 
-正式資料在根目錄的 [library.json](library.json)，每份記錄的原文及翻譯逐行儲存，方便檢閱 Git 差異。網頁使用原生 JavaScript ES 模組、CSS 和 HTML，毋須後端、建置指令或 npm 套件。載入時只向同一網站讀取一次歌庫，轉歌使用記憶體索引。資料檔載入失敗會顯示提示，仍可使用播放器與手動匯入功能。
+正式資料在根目錄的 [library.json](library.json)，每份記錄的原文及翻譯逐行儲存，方便檢閱 Git 差異。網頁使用原生 JavaScript ES 模組、CSS 和 HTML，毋須後端、建置指令或 npm 套件。載入時只向同一網站讀取一次歌庫，轉歌使用記憶體索引。資料檔載入失敗會顯示提示，仍可使用播放器。
 
 [檢查工具](library-tools.mjs) 只在本機執行，使用 Node.js 24 的內置模組。修改後在儲存庫根目錄執行第一行。若另有一份相同欄位順序的來源 JSON，可用第二行核對匯入結果。來源備份留在專案目錄外。
 
@@ -85,9 +93,10 @@ node library-tools.mjs ../source.json
 
 ## 維護與驗收
 
-從本儲存庫根目錄啟動本機靜態預覽。無須安裝 npm 套件。
+從本儲存庫根目錄執行曲序、視覺對應和播放器事件測試，再啟動本機靜態預覽。無須安裝 npm 套件。
 
 ```sh
+node --test player.test.mjs
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
@@ -100,7 +109,8 @@ python -m http.server 8080 --bind 127.0.0.1
 | [Hi Spring Bye](https://kawai2342006.github.io/tingmo-player/?v=PLDH-rcYd8c) | 歌庫載入後有 43 句，第一句在 7.570 秒。另檢查 YouTube 播放進度確實前進 |
 | [LILAC 官方 MV](https://kawai2342006.github.io/tingmo-player/?v=v7bnOxV4jAc) 與 [音源](https://kawai2342006.github.io/tingmo-player/?v=04tYkKUPPv4) | 兩者各 45 句，原始首句分別為 20.720 和 7.630 秒。切換、倒拖、倍速及劇院模式均須維持同步 |
 | [Killing Voice 最後一段](https://kawai2342006.github.io/tingmo-player/?v=wDfqXR_5yyQ&t=1027&theater=1) | 17 分 07 秒進入第 13 段。退回前一段，核對歌名、歌詞、背景和各段微調 |
-| 手動編輯及分享 | 自訂歌詞不可被預存資料覆蓋。分享歌曲可指定秒數和劇院模式，不附個人修改。檢查手機直向、桌面橫向及長句換行 |
+| 專輯連播 | 從《LILAC》接到《Flu》。關閉跨專輯時《Epilogue》播完停止，開啟時接到《eight》。 |
+| 歌庫及分享 | 舊版自訂歌詞不可被預存資料覆蓋。分享歌曲可指定秒數和劇院模式，不附個人修改。檢查手機直向、桌面橫向及長句換行 |
 
 如果時間停在 00:00，先確認影片能在同一瀏覽器直接播放，並檢查 YouTube 是否仍在緩衝。影片標題、封面或片長成功載入，不能單獨證明影片已播放。101／150 表示當前嵌入請求被拒，153 指向來源識別問題。可比較加強私隱模式和標準播放器，或改選另一個正式版本。不要偽造來源，也不要假設單靠換網域便能解除限制。參閱 [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference#onError)。
 
@@ -110,4 +120,4 @@ python -m http.server 8080 --bind 127.0.0.1
 
 ## 貼給新對話
 
-> 請先讀 https://github.com/kawai2342006/tingmo-player/blob/main/README.md 和最新的 main 分支，沿用現有聽墨播放器。請用香港繁體中文溝通。先定位涉及的模組，再按我今次的需求修改。保留 YouTube 原片時鐘、繁中譯詞與英文原句、逐字填色、專輯風格、劇院模式、合輯分段和個人編輯。不要重新機翻已有譯詞。公開歌庫是 library.json，普通網址直接載入。不要加回解鎖機制或把個人設定、金鑰提交到 GitHub。先跑 node library-tools.mjs。請驗證 Hi Spring Bye、LILAC 兩個版本和 Killing Voice 跳段，分開交代已驗證項目、仍未確定的現象及正式網址。今次想改的是＿＿＿＿。
+> 請先讀 https://github.com/kawai2342006/tingmo-player/blob/main/README.md 和最新的 main 分支，沿用現有 I2U · 516Hz 播放器。請用香港繁體中文溝通。先定位涉及的模組，再按我今次的需求修改。保留 YouTube 原片時鐘、繁中譯詞與英文原句、逐字填色、專輯風格、劇院模式、合輯分段、專輯連播和個人校準。不要重新機翻已有譯詞。公開歌庫是 library.json，普通網址直接載入。不要加回解鎖機制或把個人設定、金鑰提交到 GitHub。先跑 node library-tools.mjs。請驗證 Hi Spring Bye、LILAC 兩個版本和 Killing Voice 跳段，分開交代已驗證項目、仍未確定的現象及正式網址。今次想改的是＿＿＿＿。

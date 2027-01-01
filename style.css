@@ -15,20 +15,17 @@ i{font-style:normal;display:inline-flex;flex-shrink:0}
 i svg{height:1.25rem;width:1.25rem;display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .shell{width:min(89%,1280px);margin-inline:auto}
 header{border-bottom:1px solid #e0efff14;background:#080e1773}
-.top{height:94px;display:grid;align-items:center;grid-template-columns:1fr minmax(0,2.55fr) 1fr;gap:3.6%}
-.brand,.inline,nav,.soft,.track,.player,.titleline,.times,.transport,.actions,.lyrics,.lyricsHead,h2,.under,.delayLabel,.stepper,.adjust,.follow,footer,.shortcuts,.footActions,.size,.dialoghead,.labelLine,.tabs,.dialogfoot,.infoInputs,.song,.code{display:flex;align-items:center}
+.top{height:94px}
+.brand,.inline,nav,.soft,.track,.player,.titleline,.times,.transport,.actions,.lyrics,.lyricsHead,h2,.under,.delayLabel,.stepper,.adjust,.follow,footer,.shortcuts,.footActions,.size,.dialoghead,.tabs,.dialogfoot,.song,.code{display:flex;align-items:center}
 .brand{width:fit-content;gap:12px;text-decoration:none;color:white;white-space:nowrap;font-size:1.52rem;letter-spacing:.09em;font-weight:750}
 .brand img{width:36px;height:36px}
-.urlbar{height:52px;background:#ffffff0b;border:1px solid #f0fcff25;border-radius:15px;display:flex;align-items:center;padding:5px 6px 5px 17px;gap:12px;transition:border-color .2s}
-.urlbar:focus-within{border-color:#7af1d5a6}
-.youtube{width:24px;height:auto;flex:none}
-.urlbar input{background:none;border:none;outline:none;min-width:0;flex:1;font-size:1rem;padding:0}
+
 input::placeholder,textarea::placeholder{color:#93a0b2;opacity:1}
 nav{gap:18px;justify-content:flex-end}
 .primary,.outline,.soft{min-height:38px;padding:8px 16px;border-radius:10px;line-height:1.5}
 .primary{font-weight:670;color:#062920;background:var(--mint)}
 .primary:hover{background:#a7ffe7;box-shadow:0 2px 16px #56e9bc14}
-.urlbar .primary{padding-inline:20px}
+
 .soft,.outline{color:#e1e8f3;border:1px solid var(--line);background:#ffffff08}
 .soft:hover,.outline:hover,.iconbtn:hover,.speed:hover{background:#ffffff10;color:white}
 .iconbtn{min-width:36px;min-height:36px;border-radius:50%;color:#c4cedf}
@@ -77,20 +74,19 @@ h1{font-size:clamp(1.62rem,2.2vw,2.04rem);letter-spacing:.03em;line-height:1.39;
 #repeat[aria-pressed=true]{color:var(--mint)}
 .speed{justify-self:end;border-radius:8px;min-width:45px;height:33px;background:#ffffff0b;font-size:.97rem;letter-spacing:.02em;color:#d0d9e5}
 .lyrics{position:relative}
-.lyricsHead,.under,.dialoghead,.labelLine{justify-content:space-between;gap:10px}
+.lyricsHead,.under,.dialoghead{justify-content:space-between;gap:10px}
 .lyricsHead{min-height:44px}
 h2{gap:10px;font-size:1.33rem;font-weight:680;letter-spacing:.025em;line-height:1.48}
 h2 i{color:var(--mint)}
 h2 svg{width:24px;height:24px}
 .inline{gap:12px}
-#edit{min-height:37px;font-size:.9rem;padding:7px 14px;gap:8px}
-#edit svg{width:17px;height:17px}
+
 #moreButton{margin-right:-6px}
 #moreButton svg{width:25px;height:25px}
 .words{flex:1;position:relative;margin:18px 0;min-height:290px}
-#list,#draft,#empty{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none}
+#list,#empty{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none}
 #list{mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);padding-block:22px}
-#list::-webkit-scrollbar,#draft::-webkit-scrollbar{display:none}
+#list::-webkit-scrollbar{display:none}
 .verse{font-size:calc(clamp(1.18rem,1.67vw,1.6rem)*var(--scale));width:100%;position:relative;white-space:pre-line;text-align:left;justify-content:flex-start;line-height:1.55;letter-spacing:.025em;overflow-wrap:anywhere;padding:clamp(11px,1.6vh,20px) 6px clamp(11px,1.6vh,20px) 36px;color:#959fb4;font-weight:550;transition:color .2s}
 .verse:hover{color:#edf1ff}
 .verse .word{transition:transform .18s ease;transform-origin:left center;max-width:89%;display:block}
@@ -129,7 +125,7 @@ footer{border-top:1px solid var(--line);min-height:86px;justify-content:space-be
 kbd{border:1px solid #ffffff26;padding:1px 7px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;min-height:23px;line-height:1.35;font:inherit;font-size:.8rem;color:#b4c0d1;background:#ffffff05}
 kbd+kbd{margin-left:-4px}
 .footActions button{font-size:.895rem;gap:8px;color:#aab5c7}
-.footActions button:hover,.labelLine button:hover{color:var(--mint)}
+.footActions button:hover{color:var(--mint)}
 .footActions svg{width:18px;height:18px}
 .divider{height:16px;width:1px;background:var(--line)}
 main.stacked{width:min(92%,750px);display:flex;flex-direction:column;gap:38px}
@@ -142,11 +138,11 @@ main.stacked{width:min(92%,750px);display:flex;flex-direction:column;gap:38px}
 #empty h3{font-size:1.35rem}
 #empty p{max-width:350px;color:var(--muted);font-size:.965rem;line-height:1.7}
 #empty .inline{margin-top:8px}
-/* Menus, editors and marking mode */
+/* Menus and dialogs */
 .menu,dialog{background:var(--pop);color:var(--ink);border:1px solid #ffffff1c;border-radius:20px;box-shadow:0 22px 94px #0008}
 .menu{position:fixed;margin:0;inset:auto;border-radius:14px;min-width:214px;padding:7px;max-height:calc(100svh - 20px);overflow:auto}
 .menu button{width:100%;justify-content:flex-start;font-size:.945rem;padding:10px 13px;border-radius:9px;gap:12px;color:#e1e8f5}
-.menu button:hover,.size button:hover,.song:hover,.result:hover,.tapRow:hover{background:#ffffff0a}
+.menu button:hover,.size button:hover,.song:hover{background:#ffffff0a}
 .menu button[aria-pressed=true],.size button:hover{color:var(--mint)}
 .size{margin-top:4px;border-top:1px solid var(--line);padding:6px 2px 0 13px;gap:2px;font-size:.88rem;color:var(--muted)}
 .size span{flex:1}
@@ -162,32 +158,21 @@ dialog::backdrop{background:#050912b8;backdrop-filter:blur(8px)}
 .tabs{gap:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .tabs button{color:#b2bfd2;border-bottom:2px solid transparent;padding:5px 2px 11px;font-size:.955rem}
 .tabs button.selected{border-color:var(--mint);color:var(--mint)}
-dialog p,.tapHint{font-size:.95rem;line-height:1.75;color:#b2bfd2;margin:12px 0}
+dialog p{font-size:.95rem;line-height:1.75;color:#b2bfd2;margin:12px 0}
 dialog label{font-size:.92rem;display:block;color:#e2e9f6}
 dialog input,textarea{border:1px solid #ffffff23;border-radius:10px;background:#101622b3;padding:11px 13px;min-width:0;width:100%;outline:none;font-size:1rem}
 dialog input{margin-top:7px}
 textarea:focus,dialog input:focus{border-color:var(--mint);outline:0}
 textarea{resize:vertical;min-height:118px;height:clamp(160px,29svh,320px);line-height:1.7;display:block;white-space:pre-wrap}
-.infoInputs{gap:15px;margin-bottom:15px}
-.infoInputs label{flex:1}
-.labelLine{margin-block:9px;min-height:28px}
-.labelLine button{color:var(--mint);font-size:.9rem;gap:6px}
-.labelLine button svg{width:17px}
-.labelLine small{color:var(--muted);font-size:.88rem}
-#clearText{color:var(--muted)}
+
 .dialogfoot{margin-top:22px;gap:10px;justify-content:flex-end}
 .dialogfoot button{min-height:43px;padding-inline:21px}
-#searchForm{display:flex;gap:10px}
-#query{margin:0;flex:1}
-#results,.songs,#pairPreview{max-height:42svh;overflow:auto;scrollbar-width:thin}
-#results:empty{display:none}
-#pairPreview .pairLine{display:flex;gap:10px;margin:5px 0;text-align:left;color:#abbacf;font-size:.9rem;align-items:start}
-.pairLine time{font-variant-numeric:tabular-nums;color:var(--mint)}
-.pairLine b{font-weight:500;color:#e0e8f5;overflow-wrap:anywhere}
-.result,.song{border-top:1px solid var(--line);padding:13px 8px;width:100%;gap:10px;text-align:left;justify-content:flex-start;white-space:normal;overflow-wrap:anywhere}
-.result{font-size:1rem}
-.result span:last-child{margin-left:auto;font-size:.85rem;color:var(--mint);flex-shrink:0}
-.result small,.song small{color:var(--muted);display:block;font-size:.875rem;margin-top:4px;font-weight:400}
+
+.songs{max-height:42svh;overflow:auto;scrollbar-width:thin}
+
+.song{border-top:1px solid var(--line);padding:13px 8px;width:100%;gap:10px;text-align:left;justify-content:flex-start;white-space:normal;overflow-wrap:anywhere}
+
+.song small{color:var(--muted);display:block;font-size:.875rem;margin-top:4px;font-weight:400}
 .song:first-child{border-top:0}
 .song .songPick{display:flex;flex:1;gap:13px;justify-content:flex-start;text-align:left;white-space:normal;min-width:0;font-size:1rem}
 .songPick img,.songIcon{width:72px;height:46px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#122f3f;color:var(--mint);display:grid;place-items:center}
@@ -201,26 +186,12 @@ textarea{resize:vertical;min-height:118px;height:clamp(160px,29svh,320px);line-h
 .error,.notice{padding:10px 14px;font-size:.9rem;background:#ffd5ae10;border-radius:12px;line-height:1.7;color:#ffcfaa;margin-top:15px}
 .notice button,.notice a{color:#ffdcba;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #toast{background:#263444;color:white;border:1px solid #ffffff26;padding:12px 20px;border-radius:12px;box-shadow:0 6px 50px #0006;position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:20;max-width:min(90%,520px);width:max-content;text-align:center;font-size:.95rem;pointer-events:none}
-#draft{display:block;padding:5px 0}
-.tapRow{display:flex;gap:8px;border-radius:10px;width:100%;margin:3px 0;padding:6px 4px}
-.tapRow.selected{background:#79f2d411;color:var(--mint)}
-.tapRow button{white-space:pre-line;text-align:left}
-.tapRow .timing{width:86px;padding:5px 0;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums;align-self:center}
-.timing:hover{background:#ffffff09;color:var(--mint);border-radius:6px}
-.tapRow .selectLine{font-size:1.08rem;justify-content:start;flex:1;overflow-wrap:anywhere}
-.tapRow .previewCue{color:#bfcade;min-width:32px;align-self:center}
-.previewCue svg{width:17px}
-.tapTools{gap:10px;padding-top:14px}
-#stamp{flex:1;min-height:47px}
-#stamp kbd{border-color:#0b483951;color:#174536}
-.tapHint{font-size:.9rem;margin:10px 0 0}
-.dragging::after{content:'放開以匯入歌詞檔';position:fixed;inset:12px;display:grid;place-content:center;color:var(--mint);font-size:1.5rem;border:2px dashed var(--mint);background:#0e1c2beb;border-radius:20px;z-index:50;pointer-events:none}
 @media(min-width:901px) and (max-height:780px){
  .top{height:78px}main.shell{padding-block:32px}.track{margin-top:19px}.timeline{margin-top:13px}.transport{margin-top:3px}.play{width:58px;height:58px}
  footer{min-height:67px}.words{margin:12px 0}.under{min-height:54px;padding-top:14px}
 }
 @media(max-width:1120px){
- .shell{width:92%}.top{grid-template-columns:.8fr 2.3fr 1fr}.lyricsHead h2{font-size:1.18rem}main.shell{gap:4.7vw;grid-template-columns:1.08fr 1fr}
+ .shell{width:92%}.lyricsHead h2{font-size:1.18rem}main.shell{gap:4.7vw;grid-template-columns:1.08fr 1fr}
  .actions{gap:10px}.play{width:60px;height:60px}.adjust{gap:9px}.delayLabel i{display:none}.follow{gap:6px}.shortcuts,.footActions{gap:14px}
 }
 @media(max-width:900px){
@@ -228,7 +199,6 @@ textarea{resize:vertical;min-height:118px;height:clamp(160px,29svh,320px);line-h
  .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 9px;padding:14px 0 17px;height:auto}
  .brand{font-size:1.3rem;gap:8px}.brand img{width:31px;height:31px}
  nav{gap:16px}#library{font-size:.945rem}
- .urlbar{order:3;width:100%;height:47px;padding-left:12px;gap:10px;border-radius:13px}.urlbar .primary{min-height:35px;padding:6px 14px}.youtube{width:22px}
  main.shell,main.shell.stacked{display:flex;flex-direction:column;gap:30px;padding-block:25px 26px}
  .screen{border-radius:15px}.track{margin-top:18px}.titleline{gap:10px}h1{font-size:1.46rem}#artist{margin-top:3px;font-size:.94rem}
  .timeline{margin-top:10px}.times{font-size:.83rem;margin-top:0}.transport{margin-top:0}.actions{gap:clamp(10px,3vw,22px)}.play{height:57px;width:57px}
@@ -242,23 +212,22 @@ textarea{resize:vertical;min-height:118px;height:clamp(160px,29svh,320px);line-h
 }
 @media(max-width:520px){
  .top{padding-top:9px;padding-bottom:13px;gap:8px}
- .urlbar{gap:8px;padding-left:11px}.urlbar input{font-size:.96rem}.urlbar .primary{font-size:.875rem;padding-inline:12px}
  main.shell,main.shell.stacked{padding-block:18px;gap:23px}
  .screen{border-radius:13px}.track{margin-top:13px}.titleline{gap:9px}h1{font-size:1.32rem}
  #artist{font-size:.875rem}.timeline{margin-top:6px}.times{font-size:.8rem}.transport{margin-top:-3px}.actions{gap:6px}
  .actions .iconbtn{width:36px;height:37px}.actions .iconbtn svg{width:22px;height:22px}.actions .skip svg{width:19px;height:19px}
  .play{margin:0 2px;width:51px;height:51px}.play svg{width:26px;height:26px}
  #repeat svg{width:21px}.speed{min-width:38px;height:30px;font-size:.9rem}
- #normalActions{gap:5px}#edit{padding:6px 10px;min-height:34px}
+ #normalActions{gap:5px}
  .delayLabel i{display:none}.delayLabel,.follow{font-size:.875rem}.adjust{gap:8px}.stepper button{min-width:33px;height:34px}#delta{min-width:55px;padding:0;font-size:.87rem}
  .follow span{width:34px;height:20px}.follow span:before{height:14px;width:14px}.follow[aria-checked=true] span:before{transform:translateX(14px)}
  .verse,.stacked .verse{font-size:calc(1.13rem*var(--scale));padding:11px 6px}.verse .cue{display:none}
  .under{gap:4px}dialog{padding:18px}.tabs{gap:16px}.tabs button{font-size:.9rem}.songPick img,.songIcon{width:52px;height:40px}
- .song{gap:4px;padding:10px 0}.song .songPick{gap:9px}.infoInputs{gap:9px}.dialoghead{margin-bottom:12px}.tapTools{gap:8px}#stamp kbd{display:none}
+ .song{gap:4px;padding:10px 0}.song .songPick{gap:9px}.dialoghead{margin-bottom:12px}
  #empty .inline{gap:8px}#empty button{padding-inline:11px}#empty p{font-size:.9rem}
 }
 @media(max-width:365px){
- .urlbar .youtube,.delayLabel,#repeat{display:none}.transport{display:flex;justify-content:space-around}.adjust{gap:3px}.actions{gap:2px}
+ .delayLabel{display:none}.transport{display:flex;justify-content:space-around}.adjust{gap:3px}.actions{gap:2px}
  .tabs{gap:11px}.tabs button{font-size:.85rem}#empty button{padding:6px 9px}.songIcon{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -284,25 +253,18 @@ textarea{resize:vertical;min-height:118px;height:clamp(160px,29svh,320px);line-h
 @media(max-width:520px){#empty.preset{gap:12px}#sampleTime{gap:6px}.timeCue{padding:9px 8px}}
 
 /* Version selection and synchronisation */
-@media(min-width:901px){
- .top{grid-template-columns:minmax(120px,1fr) minmax(355px,2.7fr) minmax(278px,1.22fr);gap:3%}
-}
 nav{gap:16px}
 .albumLink{white-space:nowrap;text-decoration:none;font-size:.96rem;font-weight:600;padding:8px 3px}
 .albumLink:hover,.trackHead a:hover{text-decoration:underline}
 main.shell{padding-block:clamp(29px,4.9vh,60px)}
-.calibration,.lookup,.versions,.preference{display:flex;align-items:center;gap:12px}
+.calibration,.versions,.preference{display:flex;align-items:center;gap:12px}
 .calibration{padding:0 0 13px;color:var(--muted);font-size:.84rem}
-.calibration button,.lookup button,.versions button,.versions a{font-size:.855rem;color:var(--mint);gap:5px}
+.calibration button,.versions button,.versions a{font-size:.855rem;color:var(--mint);gap:5px}
 .calibration i svg{width:17px;height:17px}
 #alignFirst{background:#71f8de11;min-height:35px;border:1px solid #86f6d42b;border-radius:10px;padding:5px 11px;font-weight:620}
 #alignFirst:not(:disabled):hover{background:#7effd921}
 #undoAlign{margin-left:auto;min-height:32px}
-.lookup{color:var(--muted);margin-top:9px;line-height:1.5;min-height:29px;font-size:.84rem}
-#statusText{flex:1}
-.lookup.busy #statusText:before{content:"";display:inline-block;vertical-align:middle;margin-right:8px;width:11px;height:11px;border-radius:100%;border:2px solid #79f2d440;border-top-color:var(--mint);animation:spin .85s linear infinite}
-.lookup button{border-radius:8px;padding:4px 8px;background:#79f2d40c}
-.lookup button:hover,.versions button:hover{background:#79f2d41c}
+
 .versions{margin-top:18px;gap:7px;flex-wrap:wrap;justify-content:center}
 .versions button,.versions a{font-size:.82rem}
 .versions a{margin-left:4px;text-decoration:none;white-space:nowrap}
@@ -315,7 +277,7 @@ main.shell{padding-block:clamp(29px,4.9vh,60px)}
 #empty .inline{flex-shrink:0}
 .preference{font-size:.95rem;margin-block:9px;color:var(--ink)}
 .preference input[type=checkbox]{padding:0;margin:0;width:17px;height:17px;flex:none}
-#deviceStatus:empty{display:none}
+
 footer{min-height:65px}
 
 /* IU discography */
@@ -374,7 +336,6 @@ footer{min-height:65px}
  .under{padding-top:11px;min-height:49px}
  .versions{gap:6px}.versions button{padding:5px 8px}
  nav{gap:10px}#library{padding:7px 11px}
- .lookup{gap:5px}
 }
 @media(max-width:445px){
  #library i{display:none}nav{gap:7px}
@@ -393,12 +354,10 @@ footer{min-height:65px}
 .edition a{display:inline-flex;align-items:center;justify-content:center;align-self:stretch}
 .edition a i svg{width:18px;height:18px}
 #albumName{scroll-margin-top:12px}
-.lookup,.calibration,.versions button,.versions a,.edition a,.edition button,.catalogNote,#albumNote,.calibration button,.lookup button{font-size:.875rem}
-#recordLink{text-decoration:none;white-space:nowrap}
-#recordLink:hover{text-decoration:underline}
+
 .channel{font-size:.82rem;color:var(--muted);margin:0 1px}
 @media(max-width:900px){
- .lyricsHead{order:-3}.lookup{order:-2}.calibration{order:-1;padding-bottom:0;margin-top:10px}
+ .lyricsHead{order:-3}.calibration{order:-1;padding-bottom:0;margin-top:10px}
  .calibration button{min-height:36px}
 }
 
@@ -421,8 +380,8 @@ footer{min-height:65px}
 #readyCount{padding:4px 9px;margin-left:10px}
 .savedBadge{padding:1px 6px;margin-left:10px;vertical-align:middle}
 .trackName small{display:block;margin-left:0}
-@media(max-width:1080px){#normalActions{gap:6px}#karaoke i{display:none}#edit{padding-inline:10px}}
-@media(max-width:465px){#karaoke{font-size:.83rem;min-height:34px;padding:5px 9px}#normalActions{gap:5px}#normalActions #edit{font-size:.84rem;padding:5px 9px}#edit i{display:none}.lyricsHead h2{white-space:nowrap;font-size:1.04rem}}
+@media(max-width:1080px){#normalActions{gap:6px}#karaoke i{display:none}}
+@media(max-width:465px){#karaoke{font-size:.83rem;min-height:34px;padding:5px 9px}#normalActions{gap:5px}.lyricsHead h2{white-space:nowrap;font-size:1.04rem}}
 @media(max-width:355px){.lyricsHead h2 i{display:none}.lyricsHead{gap:4px}}
 
 .eras{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 24px}

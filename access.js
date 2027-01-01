@@ -27,7 +27,7 @@ async function loadLibrary(){
   }finally{clearTimeout(timer)}
 }
 export const access=await loadLibrary().then(items=>({items}),()=>({
-  items:[],error:'未能載入公開歌庫。請檢查網絡並重新整理，仍可使用播放器和匯入自己的字幕。'
+  items:[],error:'未能載入公開歌庫。請檢查網絡並重新整理，仍可使用播放器。'
 }))
 export function shareURL(id,time=0,theater=false){
   if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error('Invalid video id')

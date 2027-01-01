@@ -40,13 +40,13 @@ header{background:color-mix(in srgb,var(--bg) 65%,transparent);border-color:var(
 .brand{font-size:1.37rem;gap:10px}
 .primary,.play{color:var(--bg);box-shadow:none}
 .primary:hover,.play:hover{background:color-mix(in srgb,var(--mint) 75%,white);box-shadow:0 0 24px var(--tint)}
-.urlbar:focus-within,.filter:focus-within{border-color:var(--mint)}
+.filter:focus-within{border-color:var(--mint)}
 .soft,.outline,.iconbtn,.times,#artist,.channel,.delayLabel,.follow,.speed,.footActions button{color:var(--muted)}
 #favorite[aria-pressed=true] svg{fill:var(--mint);stroke:var(--mint)}
 #karaoke[aria-pressed=true],#alignFirst,.versions button[aria-pressed=true],.theaterButton,
-.lookup button,.timeCue.selected,.period:is(:hover,[aria-pressed=true]),.edition:has(button[aria-pressed=true]),
-#readyCount,.savedBadge,.tapRow.selected{background:var(--tint);color:var(--mint);border-color:var(--keyline)}
-.theaterButton:hover,#alignFirst:not(:disabled):hover,.lookup button:hover,.versions button:hover,.edition :is(button,a):hover{background:color-mix(in srgb,var(--mint) 18%,transparent);color:white}
+.timeCue.selected,.period:is(:hover,[aria-pressed=true]),.edition:has(button[aria-pressed=true]),
+#readyCount,.savedBadge{background:var(--tint);color:var(--mint);border-color:var(--keyline)}
+.theaterButton:hover,#alignFirst:not(:disabled):hover,.versions button:hover,.edition :is(button,a):hover{background:color-mix(in srgb,var(--mint) 18%,transparent);color:white}
 .theaterButton{font-weight:600;border-radius:12px;gap:.52rem;padding:7px 14px}
 #seek::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--tint)}
 #seek:hover::-webkit-slider-thumb{box-shadow:0 0 0 7px var(--tint)}
@@ -54,10 +54,8 @@ header{background:color-mix(in srgb,var(--bg) 65%,transparent);border-color:var(
 #returnLine{background:var(--pop)}
 .cinemaTools{display:none}
 @media(min-width:901px){
-  .top{height:clamp(66px,8.1svh,86px);grid-template-columns:minmax(107px,1fr) minmax(340px,2.3fr) minmax(270px,1fr);gap:2.3vw}
-  .urlbar{height:45px;padding:4px 5px 4px 15px;border-radius:13px}
-  .urlbar .primary{font-size:.91rem;min-height:35px;padding:5px 16px;border-radius:9px}
-  .youtube{width:22px}
+  .top{height:clamp(66px,8.1svh,86px)}
+
   main.shell{
     grid-template-columns:minmax(0,1fr) clamp(21.75rem,30.5%,52rem);
     padding-block:clamp(16px,2.25vh,36px) clamp(18px,2.5vh,32px);gap:var(--gutter);margin-block:0;
@@ -153,10 +151,9 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
 .lyricsHead h2{white-space:nowrap;font-size:1.12rem;gap:7px}
 .lyricsHead h2 svg{width:20px;height:20px}
 #normalActions{gap:7px}
-#edit,#karaoke{padding:5px 10px;min-height:34px;font-size:.875rem}
+#karaoke{padding:5px 10px;min-height:34px;font-size:.875rem}
 #moreButton{margin-right:-5px}
-.lookup{gap:6px;margin-top:8px;min-height:27px;line-height:1.5}
-#statusText{font-size:.83rem;color:var(--subtle)}
+
 .words{min-height:182px;margin:9px 0}
 .verse{padding:clamp(8px,1.55vh,20px) 4px clamp(8px,1.55vh,20px) 29px;font:500 calc(clamp(1.16rem,1.44vw,1.86rem)*var(--scale))/1.53 var(--words,var(--face));letter-spacing:.025em;color:var(--muted)}
 .verse .word{max-width:92%}
@@ -173,7 +170,7 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
 .delayLabel,.follow{gap:6px;font-size:.875rem}
 .adjust{gap:9px}
 @media(min-width:901px) and (max-width:1300px){
-  .delayLabel i,#edit i,#karaoke i{display:none}
+  .delayLabel i,#karaoke i{display:none}
   .follow span{width:34px;height:20px}
   .follow span:before{height:14px;width:14px}
   .follow[aria-checked=true] span:before{transform:translateX(14px)}
@@ -184,7 +181,6 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
 @media(min-width:901px) and (max-height:740px){
   .albumScene{min-height:80px;padding-block:11px}
   .lyricsHead{margin-top:9px}
-  .lookup{margin-top:4px}
   .under{padding-top:8px;min-height:42px}
   .words{margin:6px 0}
   .calibration{padding-bottom:7px}
@@ -229,7 +225,7 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
   .albumScene{order:-2}
   .lyrics .words{order:-1}
   .lyricsHead{order:initial;margin-top:11px}
-  .lookup,.calibration{order:initial;margin-top:5px}
+  .calibration{order:initial;margin-top:5px}
   .albumScene{min-height:82px;padding-block:10px}
   .albumScene .jacket{background-size:auto 113%}
   .albumType{gap:4px}
@@ -240,8 +236,7 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
   .albumFeature .jacket{background-position:right 82px center}
 }
 @media(max-width:600px){
-  .urlbar{height:41px;border-radius:11px}
-  .urlbar .primary{font-size:.875rem;min-height:31px;padding:4px 11px;border-radius:8px}
+
   .brand{font-size:1.2rem}
   .brandWave{width:28px;height:28px}
   #library{padding-inline:5px}
@@ -262,7 +257,6 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
   .albumScene .jacket{background-position:right 5px center}
   #effects{bottom:6px;right:6px}
   .lyricsHead h2{font-size:1.04rem}
-  .lookup{gap:5px}
   .albumFeature{min-height:100px;margin-top:20px;gap:8px;padding:14px}
   .albumFeature .jacket{background-position:right center;opacity:.44}
   .albumFeature::before{background:linear-gradient(90deg,var(--bg),transparent)}
@@ -285,7 +279,7 @@ h1{font-family:var(--face);letter-spacing:var(--tracking);font-weight:var(--weig
   .lyricsHead h2 i{display:none}
   .albumLink,#library{font-size:.84rem}
   #readyCount{margin-left:5px;padding-inline:5px}
-  #edit,#karaoke{padding-inline:7px}
+  #karaoke{padding-inline:7px}
 }
 
 /* Theatre never overlays the YouTube player. Reflow the same media element,
@@ -300,7 +294,7 @@ body.cinema{
 }
 body.cinema:has(#playNotice:not([hidden])){--notice:72px}
 body.cinema>header,body.cinema>footer,body.cinema>.albums,
-.cinema .timeline,.cinema .versions,.cinema .lyricsHead,.cinema .lookup,.cinema .calibration,
+.cinema .timeline,.cinema .versions,.cinema .lyricsHead,.cinema .sequence,.cinema .calibration,
 .cinema .under,.cinema #demoTag,.cinema #favorite,.cinema #theater,.cinema .albumScene,
 .cinema #repeat,.cinema .wind,.cinema .speed{display:none}
 .cinema main.shell{
@@ -356,7 +350,7 @@ body.cinema>header,body.cinema>footer,body.cinema>.albums,
 .cinema #empty{padding:0 8px}
 .cinema #empty .inline,.cinema .emptySymbol,.cinema #emptyDesc{display:none}
 .cinema #emptyTitle{font-size:1rem}
-.cinema #emptyTitle::after{content:' · 退出劇院即可加入歌詞';color:var(--muted);font-weight:400}
+
 .cinema .previewLabel{display:none}
 .cinema #timeButtons{max-width:35rem;margin:auto}
 .cinema #toast{bottom:12px;top:auto}
@@ -482,7 +476,6 @@ body.cinema>header,body.cinema>footer,body.cinema>.albums,
   body:not(.cinema) .lyrics .words{order:initial}
   body:not(.cinema) .transport{display:flex;justify-content:space-between}
   body:not(.cinema) .actions{gap:2px}
-  body:not(.cinema) #repeat{display:none}
   body:not(.cinema) .albumScene{order:0}
 }
 /* Subtle movement is decorative. It pauses with playback and never reads,

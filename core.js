@@ -161,7 +161,7 @@ const words=[
   '海風捎來一封信','信上只寫了歸期','我把車票藏進手心','下一站就能遇見你'
 ]
 export function freshSong(id) {
-  if(id===demoId)return {id,title:'海風來信',artist:'聽墨',kind:'demo',offset:0,rows:words.map((text,i)=>({at:i*3000,text,end:null}))}
+  if(id===demoId)return {id,title:'海風來信',artist:'I2U · 516Hz',kind:'demo',offset:0,rows:words.map((text,i)=>({at:i*3000,text,end:null}))}
   const isIU=!!lilac[id]
   return {id,title:isIU?'LILAC':'YouTube 影片',artist:isIU?'IU · '+(id===mvId?'官方 MV':'官方教學版'):'YouTube',kind:'none',offset:0,rows:[]}
 }

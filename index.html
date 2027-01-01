@@ -2,31 +2,32 @@
 <html lang="zh-Hant-HK">
 <head>
   <meta charset="utf-8">
-  <meta name="tingmo" content="standalone">
+  <meta name="application-name" content="I2U · 516Hz">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#0c111a">
-  <title>聽墨 · 中文歌詞同步播放器</title>
-  <meta name="description" content="個人 YouTube 中文歌詞播放器。貼上影片連結，自動尋找中文歌詞。選聽 IU 歷年專輯，校準歌詞或匯出字幕。">
+  <title>I2U · 516Hz</title>
+  <meta name="description" content="I2U · 516Hz ｜ IU 歷年專輯連續播放、逐字同步歌詞、劇院模式與歌曲專屬視覺。">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="stage.css">
-  <link rel="stylesheet" href="finish.css">
-  <script src="app.js?v=18" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="stage.css?v=19">
+  <link rel="stylesheet" href="finish.css?v=19">
+  <script src="app.js?v=19" type="module"></script>
 </head>
-<body>
-<div id="atmosphere" aria-hidden="true"><div id="silk"></div><svg class="soundField" viewBox="0 0 1440 750" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lightInk" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="var(--mint)"/><stop offset=".54" stop-color="var(--foil)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs><g stroke="url(#lightInk)" fill="none" stroke-width=".67" id="overtone"></g></svg><div id="floaters"></div></div>
+<body id="top">
+<div id="atmosphere" aria-hidden="true">
+  <div id="silk"></div>
+  <canvas id="sceneEcho" width="640" height="360"></canvas>
+  <svg class="soundField" viewBox="0 0 1440 750" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lightInk" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="var(--mint)"/><stop offset=".54" stop-color="var(--foil)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs><g stroke="url(#lightInk)" fill="none" stroke-width=".67" id="overtone"></g></svg>
+  <div id="floaters"></div>
+</div>
 <header>
   <div class="shell top">
-    <a class="brand" href="./" title="聽墨首頁"><i class="brandWave" aria-hidden="true"></i><span>聽墨</span><small>TINGMO</small></a>
-    <form id="urlForm" class="urlbar" novalidate>
-      <svg class="youtube" viewBox="0 0 28 20" aria-hidden="true"><rect x=".2" y=".5" width="27.6" height="19" rx="5.6" fill="#ff354c"/><path d="M11 5.4 19 10l-8 4.6Z" fill="white"/></svg>
-      <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-label="YouTube 影片連結" placeholder="貼上 YouTube 影片連結" maxlength="2500">
-      <button type="submit" class="primary">載入影片</button>
-    </form>
-    <nav>
-      <a class="albumLink" href="#albums">歷年專輯</a>
-      <button id="library" class="soft"><i data-i="library"></i>我的歌庫</button>
+    <a class="brand" href="#top" title="I2U · 516Hz"><i class="brandWave" aria-hidden="true"></i><span>I2U <em>· 516Hz</em></span></a>
+    <nav aria-label="主選單">
+      <a class="albumLink" href="#top" title="回到播放器" aria-label="回到播放器"><i data-i="top"></i><span>播放器</span></a>
+      <a class="albumLink" href="#albums"><i data-i="disc"></i>歷年專輯</a>
+      <button id="library" class="soft" aria-label="我的歌庫"><i data-i="library"></i><span>我的歌庫</span></button>
       <button id="help" class="iconbtn" title="使用說明" aria-label="使用說明"><i data-i="help"></i></button>
     </nav>
   </div>
@@ -42,6 +43,14 @@
     <div class="projection">
     <div class="screen" id="screen">
       <button id="cover" aria-label="播放示範曲"><img src="sea.webp" width="1672" height="941" alt="夕陽下的海岸車站，一位旅人拿著信在月台等車" fetchpriority="high"></button>
+      <button id="poster" hidden aria-label="播放歌曲">
+        <canvas id="artwork" aria-hidden="true"></canvas>
+        <span class="sleeveText" aria-hidden="true">
+          <span class="sleeveArtist">IU</span>
+          <span id="sleeveTitle"></span>
+          <span class="sleevePlay"><i data-i="play"></i></span>
+        </span>
+      </button>
       <div id="youtubeMount" hidden></div>
       <div id="loading" hidden><div class="spinner"></div>正在連接 YouTube</div>
     </div>
@@ -50,8 +59,8 @@
     <div class="track">
       <div id="recordArt" class="recordArt" aria-hidden="true"><img id="nowCover" alt=""></div>
       <div class="track-info">
-        <div class="titleline"><h1 id="songTitle">海風來信</h1><span id="demoTag">示範曲</span></div>
-        <div id="artist">聽墨 · 原創純音樂</div>
+        <div class="titleline"><h1 id="songTitle" aria-live="polite">海風來信</h1><span id="demoTag">示範曲</span></div>
+        <div id="artist">I2U · 516Hz · 原創純音樂</div>
       </div>
       <button id="favorite" class="iconbtn" title="加入收藏" aria-label="加入收藏" aria-pressed="false"><i data-i="heart"></i></button>
       <button id="theater" aria-label="劇院模式" class="soft theaterButton" title="劇院模式 (T)" aria-keyshortcuts="T" aria-pressed="false"><i data-i="theater"></i><span>劇院模式</span></button>
@@ -63,13 +72,17 @@
     <div class="transport">
       <button class="iconbtn" id="repeat" aria-label="單曲循環" title="單曲循環" aria-pressed="false"><i data-i="repeat"></i></button>
       <div class="actions">
-        <button class="iconbtn skip" id="prev" title="上一句" aria-label="上一句"><i data-i="prev"></i></button>
+        <button class="iconbtn skip" id="prev" title="上一首" aria-label="上一首"><i data-i="prev"></i></button>
         <button class="iconbtn wind" id="back" title="後退 5 秒" aria-label="後退 5 秒"><i data-i="back"></i></button>
         <button id="play" class="play" title="播放" aria-label="播放"><i data-i="play"></i></button>
         <button class="iconbtn wind" id="forward" title="前進 5 秒" aria-label="前進 5 秒"><i data-i="forward"></i></button>
-        <button class="iconbtn skip" id="next" title="下一句" aria-label="下一句"><i data-i="next"></i></button>
+        <button class="iconbtn skip" id="next" title="下一首" aria-label="下一首"><i data-i="next"></i></button>
       </div>
       <button class="speed" id="speed" aria-label="播放速度" title="調整播放速度" popovertarget="speedMenu">1×</button>
+    </div>
+    <div class="sequence" id="sequence" hidden>
+      <div class="upNext"><i data-i="queue"></i><span id="queueLabel"></span><strong id="queueTitle"></strong></div>
+      <button class="follow" id="autoAlbum" role="switch" aria-checked="false" title="播完最後一首後自動播放下一張專輯">接播下一張專輯<span></span></button>
     </div>
     <div class="versions" id="versions" hidden></div>
     <div id="playNotice" class="notice" hidden>
@@ -85,6 +98,7 @@
   </section>
   <section class="lyrics" aria-label="同步歌詞">
     <div class="albumScene" id="albumScene" hidden>
+      <canvas id="sceneArt" aria-hidden="true" hidden></canvas>
       <div class="jacket" aria-hidden="true"></div>
       <div class="albumType"><span id="albumYear"></span><strong id="playingAlbum"></strong></div>
       <button id="effects" class="iconbtn" aria-label="播放特效" aria-pressed="true" title="播放特效"><i data-i="effects"></i></button>
@@ -93,16 +107,9 @@
       <h2><i data-i="lyrics"></i><span id="lyricsTitle">同步歌詞</span></h2>
       <div class="inline" id="normalActions">
         <button id="karaoke" aria-pressed="true" class="soft"><i data-i="music"></i>唱 K</button>
-        <button class="soft" id="edit"><i data-i="edit"></i>編輯歌詞</button>
+        <button class="soft" id="langSwitch" hidden>原文</button>
         <button class="iconbtn" popovertarget="more" title="更多歌詞選項" aria-label="更多歌詞選項" id="moreButton"><i data-i="more"></i></button>
       </div>
-      <div class="inline" id="tapActions" hidden><button id="cancelTap" class="soft">取消</button><button id="saveTap" class="primary">完成</button></div>
-    </div>
-    <div id="lookup" class="lookup" hidden>
-      <span id="statusText" role="status"></span>
-      <a id="recordLink" target="_blank" rel="noopener" title="查看歌詞來源" hidden>來源</a>
-      <button id="langSwitch" hidden>原文</button>
-      <button id="runAuto" hidden>重試</button>
     </div>
     <div class="words">
       <button id="passage" type="button" hidden></button>
@@ -113,11 +120,9 @@
           <div class="previewLabel"><span>演唱時間預覽</span><span id="counter"></span></div>
           <div id="timeButtons"></div>
         </div>
-        <h3 id="emptyTitle">加入中文歌詞</h3>
+        <h3 id="emptyTitle">同步歌詞</h3>
         <p id="emptyDesc"></p>
-        <div class="inline"><button id="import" class="primary"><i data-i="upload"></i>匯入歌詞</button><button class="outline" id="find"><i data-i="search"></i>搜尋歌詞</button></div>
       </div>
-      <div id="draft" hidden></div>
       <button id="returnLine" hidden><i data-i="locate"></i>回到當前歌詞</button>
     </div>
     <div class="calibration" id="calibration">
@@ -135,11 +140,6 @@
       </div>
       <button class="follow" id="follow" role="switch" aria-checked="true">自動跟隨<span></span></button>
     </div>
-    <div class="under tapTools" id="tapTools" hidden>
-      <button class="outline" id="undo" aria-label="復原上次打點"><i data-i="undo"></i>復原</button>
-      <button class="primary" id="stamp"><i data-i="pin"></i><span id="stampText">標記這一句</span><kbd>空白鍵</kbd></button>
-    </div>
-    <p class="tapHint" hidden id="tapHint"></p>
   </section>
   <div class="cinemaTools">
     <button id="cinemaParts" class="iconbtn" title="合輯選曲" aria-label="合輯選曲" aria-haspopup="dialog" hidden><i data-i="lyrics"></i></button>
@@ -179,19 +179,14 @@
   <div class="covers" id="covers" aria-label="選擇專輯"></div>
   <div class="albumFeature" id="albumFeature">
   <div class="jacket" aria-hidden="true"></div>
-  <div class="trackHead"><h3 id="albumName"></h3><span id="count"></span><a href="#main">回到播放器</a></div>
+  <div class="trackHead"><h3 id="albumName"></h3><span id="count"></span><a href="#top"><i data-i="top"></i>回到播放器</a></div>
   <p id="albumNote"></p>
   </div>
   <div id="trackList"></div>
   <p class="catalogNote">點歌名或版本即可載入。版本旁的播放圖示會另開 YouTube。曲目按 <a href="https://iu-fanchant.pages.dev/" target="_blank" rel="noopener">IU 應援練起來</a> 的年份和次序整理，原站沒有列出 2016、2022、2023 年項目。音源包含唱片公司提供的 YouTube 正式發行版，部分 MV 由 1theK 發佈。</p>
 </section>
 <div id="more" popover class="menu">
-  <button data-act="file"><i data-i="upload"></i>匯入字幕檔</button>
-  <button data-act="find"><i data-i="search"></i>搜尋同步歌詞</button>
-  <button data-act="tap"><i data-i="pin"></i>逐句打點</button>
-  <button data-act="text"><i data-i="translate"></i>套用中文譯詞</button>
   <button data-act="download"><i data-i="download"></i>匯出 LRC</button>
-  <button data-act="reset" hidden><i data-i="undo"></i>還原示範曲</button>
   <div class="size"><span>歌詞大小</span><button id="smaller" aria-label="縮小歌詞">A−</button><button id="larger" aria-label="放大歌詞">A＋</button></div>
 </div>
 <div id="speedMenu" popover class="menu"></div>
@@ -199,36 +194,11 @@
   <div class="dialoghead"><div><div class="concertKicker">DINGO MUSIC &nbsp; / &nbsp; 18:23</div><h2 id="programTitle">IU · Killing Voice</h2></div><button class="iconbtn" data-close aria-label="關閉"><i data-i="x"></i></button></div>
   <div id="partList"></div>
 </dialog>
-<dialog id="editor" aria-labelledby="editorTitle">
-  <div class="dialoghead"><h2 id="editorTitle">編輯歌詞</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>
-  <div class="tabs" id="editTabs"><button data-tab="input" class="selected">貼上或匯入</button><button data-tab="pair">套用時間軸</button><button data-tab="find">搜尋歌詞</button></div>
-  <div id="editInput">
-    <div class="infoInputs"><label>歌名<input id="editTitle" maxlength="160" autocomplete="off" placeholder="歌名"></label><label>歌手<input id="editArtist" maxlength="100" autocomplete="off" placeholder="歌手（選填）"></label></div>
-    <div class="labelLine"><label for="raw">中文歌詞</label><button type="button" id="pick"><i data-i="upload"></i>選擇檔案</button></div>
-    <textarea id="raw" spellcheck="false" aria-label="中文歌詞" placeholder="貼上 LRC、SRT、VTT 或 YouTube 逐字稿&#10;&#10;[00:12.50] 第一行歌詞&#10;[00:16.30] 第二行歌詞&#10;&#10;也可以每行貼一句純文字，再邊聽邊打點。"></textarea>
-    <div class="labelLine"><small id="parseHint"></small><button id="clearText" type="button">清空</button></div>
-  </div>
-  <div id="editPair" hidden>
-    <p id="pairHint"></p>
-    <div class="labelLine"><label for="translation">中文譯詞，每行一句</label><button id="useEditorText">帶入貼上的文字</button></div>
-    <textarea id="translation" spellcheck="false" placeholder="依演唱順序貼上中文譯詞，不要加時間碼。&#10;按下預覽後可逐句調整。"></textarea>
-    <div class="labelLine"><small id="pairCount"></small><button id="previewPair">預覽時間</button></div>
-    <div id="pairPreview" hidden></div>
-  </div>
-  <div id="editSearch" hidden>
-    <form id="searchForm"><input type="search" autocomplete="off" id="query" placeholder="歌名或歌手，例如 IU LILAC" maxlength="160" aria-label="歌名或歌手"><button class="primary" id="runSearch">搜尋</button></form>
-    <p>搜尋會把關鍵字傳給 <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>。資料庫未必有中文譯詞，你可以沿用原文時間軸，換上自己的翻譯。</p>
-    <div id="results" aria-live="polite"></div>
-  </div>
-  <div id="editError" class="error" role="alert" hidden></div>
-  <div class="dialogfoot" id="editorFoot"><button class="outline" data-close>取消</button><button id="apply" class="primary">儲存歌詞</button></div>
-</dialog>
-<input type="file" hidden id="file" accept=".lrc,.vtt,.srt,.txt,text/plain,text/vtt,application/x-subrip">
 <dialog id="collection" aria-labelledby="collectionTitle">
   <div class="dialoghead"><h2 id="collectionTitle">我的歌庫</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>
   <div class="tabs" id="libraryTabs"><button class="selected" data-view="all">所有歌曲</button><button data-view="liked">我的收藏</button></div>
   <div class="songs" id="songs"></div>
-  <p class="fine">你新增的歌曲、修改的歌詞及微調設定只儲存在此瀏覽器，清除網站資料前請先匯出。</p>
+  <p class="fine">播放記錄、收藏和歌詞微調只儲存在這個瀏覽器。</p>
 </dialog>
 <dialog class="mini" id="offsetDialog" aria-labelledby="offsetTitle">
   <div class="dialoghead"><h2 id="offsetTitle">歌詞微調</h2><button class="iconbtn" data-close aria-label="關閉"><i data-i="x"></i></button></div>
@@ -241,18 +211,18 @@
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="dialoghead"><h2 id="guideTitle">使用說明</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>
   <div class="guideText">
-    <h3>載入 YouTube</h3>
-    <p>在「歷年專輯」選歌，或在頂部貼上影片網址，再按 YouTube 播放鍵。可直接拖曳影片，或點歌詞跳到該句。只有允許嵌入的影片才能在此播放。</p>
+    <h3>選歌與連播</h3>
+    <p>在「歷年專輯」選歌，按封面或播放鍵開始。只有允許嵌入的影片才能在這裏播放。按歌詞可跳到該句，用 ↑ ↓ 切換歌詞。</p>
+    <p>專輯會按曲序連播。開啟「接播下一張專輯」後，最後一首播完會按「歷年專輯」次序接播，到歌庫結尾就停止。「單曲循環」會優先重播目前歌曲。手動按上一首或下一首可跨專輯，在現場合輯則會切換章節。</p>
     <h3>劇院模式與專輯風格</h3>
     <p>按影片下方的「劇院模式」或鍵盤 T，放大影片並保留當前歌詞。按「退出劇院」、T 或 Esc 可返回。支援全螢幕的瀏覽器可再按劇院內的全螢幕鍵，讓影片與歌詞一起放大。YouTube 自己的全螢幕鍵只會放大影片。剛操作過 YouTube 時，可先點一下網頁再用快捷鍵。</p>
-    <p>每張專輯有獨立插畫、字型與填色。按專輯名旁的波紋圖示，可開關背景動效。裝置設定為減少動態效果時，背景會保持靜止。</p>
-    <h3>同步歌庫與唱 K 模式</h3>
-    <p>2008 至 2020 年的專輯按參考站編排，重複收錄的相同錄音共用歌詞。優先提供正式音源。《Truth》和《Uaena Song》沿用參考站的非官方影片。少數現場版為節錄，未必唱足整首。長片頭會先跳至歌曲開始前。</p>
-    <p>「已預存」歌曲會直接載入繁中譯詞、原文和時間碼，無須等待翻譯。標有「繁中重譯」的歌詞由 ChatGPT 參照全曲的韓文或日文原詞，按上下文重新翻譯。整句英文保留原唱用字，混合語句會按語意翻譯，部分英文片語沿用原文。按「原文」即可對照。切換影片版本時會保留各自的微調。自行編輯或打點的歌詞優先顯示，只有你使用的瀏覽器可以讀取。</p>
+    <p>2026 至 2021 年的曲目各有專屬封面及動效。按專輯名旁的波紋圖示可開關特效。暫停或裝置設定為減少動態效果時，畫面會保持靜止。</p>
+    <h3>同步歌詞與唱 K 模式</h3>
+    <p>按「原文」可對照繁中歌詞。切換影片版本時會保留各自的微調。</p>
     <p>按「唱 K」可切換逐字填色和整句亮起。有逐詞時間碼時，英文會按對應詞語填色，中文則按原唱節奏分配。只有逐句時間或字詞數量不吻合時，按該句的時間和字寬推算。暫停、拖動或改變速度，顏色會跟着播放位置更新。</p>
     <section id="localPlayback" hidden>
       <h3>播放與分享</h3>
-      <p id="accessHelp">歌庫已公開。按「分享歌曲」複製網址，朋友開啟後即可看到預存歌詞。可選擇從目前位置開始。個人編輯、收藏和微調只留在自己的瀏覽器。</p>
+      <p id="accessHelp">歌庫已公開。按「分享歌曲」複製網址，朋友開啟後即可看到預存歌詞。可選擇從目前位置開始。收藏和微調只留在自己的瀏覽器。</p>
       <p id="compareHelp" hidden>本機對照會用同一首歌，比較 localhost 和 127.0.0.1 兩種網址。請依次測試，暫停目前的播放後再開始。兩個網址的收藏和微調各自儲存。</p>
       <label class="preference"><input type="checkbox" id="standardPlayer"> 使用標準 YouTube 播放器</label>
       <p>預設使用加強私隱模式。標準模式會連到 youtube.com，可能使用 Cookie 和個人化功能。更改設定會重新載入影片。</p>
@@ -271,32 +241,14 @@
       </select>
     </label>
     <p id="ccInfo" role="status">下次載入影片時生效。實際字幕由 YouTube 提供，能否顯示取決於影片可用的語言。也可在影片內按 CC 或設定選擇字幕。這個選項不會改動下方的同步歌詞。</p>
-    <h3>自動找中文歌詞</h3>
-    <p>歌庫以外的新影片，會用歌名及歌手到 <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a> 尋找同步中文歌詞。只有韓文或日文時，會優先用已就緒的瀏覽器翻譯模型，再嘗試 MyMemory。已儲存的個人歌詞不會被自動取代。</p>
-    <label class="preference"><input type="checkbox" id="autoSearch" checked> 載入新影片時自動搜尋歌詞</label>
-    <label class="preference"><input type="checkbox" id="cloudTranslate" checked> 容許 MyMemory 翻譯網上找到的歌詞</label>
-    <p>線上翻譯只會傳送搜尋所得的公開歌詞和語言方向，不會傳送手動貼入或匯入的歌詞。機譯可能有誤，部分行可能保留原文。翻譯服務有每日用量限制。<a href="https://mymemory.translated.net/doc/usagelimits.php" target="_blank" rel="noopener">查閱用量說明</a></p>
-    <button class="outline" id="deviceKo" hidden>啟用裝置韓文翻譯</button><p id="deviceStatus" role="status"></p>
     <h3>一鍵校準</h3>
-    <p>聽到歌詞第一句時按「一鍵校準」，所有句子便會平移。也可先暫停，拖至第一句開頭再按。按「復原」可回到上次設定。「版本預校」表示已用多個演唱時間估算整段偏移，「分段預校」會隨段落調整。其他影片可能只按首句對齊。遇到剪接或唱速差異，可用「逐句打點」修正。</p>
-    <h3>已有時間碼</h3>
-    <p>在「編輯歌詞」貼上 LRC、SRT、VTT 或含時間的 YouTube 逐字稿，也可以拖放 UTF-8 字幕檔。兩個版本的片頭長度不同時，用「歌詞微調」修正。每按一次加減鍵，歌詞就會延後或提早 0.1 秒。按數字可直接輸入秒數。</p>
-    <h3>只有中文譯詞</h3>
-    <p>已有原文時間碼時，可用「套用時間軸」換成中文。首幾行也可單獨套用。缺句時在該行放一個半形減號，避免後面整段錯位。若完全沒有時間碼，把中文每行貼一句，選「開始打點」。</p>
-    <h3>邊聽邊打點</h3>
-    <p>按播放鍵開始，聽到每句第一個字就按「標記」或空白鍵。按歌詞可重新選句，按時間可直接改秒數。完成後可匯出 LRC。如剛操作了 YouTube，先點一下頁面上的標記鍵，把鍵盤焦點移回網頁。</p>
+    <p>聽到第一句時按「一鍵校準」，或先暫停，拖至第一句開頭再按。按「復原」可回到上次設定。「歌詞微調」每次延後或提早 0.1 秒，按數字可直接輸入秒數。</p>
     <h3>示範及資料來源</h3>
-    <p>《海風來信》為原創示範。IU 部分影片的參考時間取自 <a href="https://iu-fanchant.pages.dev/song/lilac#v=0" target="_blank" rel="noopener">IU 應援練起來</a> 的公開演唱標記，多為整秒估算，已略去純應援段。預覽的尾奏起點為估算，私人歌庫的繁中重譯沿用原有時間碼，主要來自 LRCLIB。</p>
+    <p>《海風來信》為原創示範。IU 部分影片的參考時間取自 <a href="https://iu-fanchant.pages.dev/song/lilac#v=0" target="_blank" rel="noopener">IU 應援練起來</a> 的公開演唱標記，多為整秒估算，已略去純應援段。預覽的尾奏起點為估算，歌庫的繁中譯詞沿用原有時間碼，主要來自 LRCLIB。</p>
     <p>《Uaena Song》的韓文分行來自 <a href="https://imchosun.blogspot.com/2013/01/lyric-iu-uaena-song.html" target="_blank" rel="noopener">Im Cho Sun</a>，18 個時間點按參考站編排。</p>
-    <p>影片、封面及標題由 YouTube 提供。播放器會優先要求繁體中文字幕，能否顯示視乎影片。下方的同步歌詞會優先讀取公開歌庫，與 YouTube 字幕分開處理。個人修改及校準只存在本瀏覽器，清除資料前可匯出 LRC。</p>
+    <p>影片、封面及標題由 YouTube 提供。播放器會優先要求繁體中文字幕，能否顯示視乎影片。下方的同步歌詞會優先讀取公開歌庫，與 YouTube 字幕分開處理。個人校準只存在本瀏覽器，清除資料前可匯出 LRC。</p>
     <p>「歷年專輯」上方的《Killing Voice》有 13 個章節。按「選曲」或劇院的歌詞清單圖示可跳段。時間按原片字幕及演唱段落估算，說話時段會暫停填色。聽到該段首句時按「一鍵校準」，只會校正該首歌。</p>
   </div>
-</dialog>
-<dialog id="lineDialog" class="mini" aria-labelledby="lineTitle">
-  <div class="dialoghead"><h2 id="lineTitle">更改時間</h2><button class="iconbtn" data-close aria-label="關閉"><i data-i="x"></i></button></div>
-  <form id="lineForm"><p id="lineWords"></p><label>開始時間（分:秒 或秒數）<input id="lineTime" required maxlength="15" placeholder="01:12.50"></label>
-  <div id="lineError" role="alert" class="error" hidden></div>
-  <div class="dialogfoot"><button type="button" class="outline" id="now">目前時間</button><button class="primary">套用</button></div></form>
 </dialog>
 <dialog id="sharePanel" class="mini" aria-labelledby="shareTitle">
   <div class="dialoghead"><h2 id="shareTitle">分享這首歌</h2><button class="iconbtn" aria-label="關閉" data-close><i data-i="x"></i></button></div>

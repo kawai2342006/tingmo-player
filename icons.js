@@ -1,4 +1,7 @@
 const shapes={
+  top:'<path d="M4 4h16M12 21V8m-6 6 6-6 6 6"/>',
+  disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M6 12a6 6 0 0 1 6-6m0 12a6 6 0 0 0 6-6"/>',
+  queue:'<path d="M3 6h18M3 12h10M3 18h8"/><path d="M16 11l6 4-6 4Z" fill="currentColor"/>',
   theater:'<rect x="1.5" y="4.5" width="21" height="15" rx="2.5"/><path d="M3 8h18M3 16h18"/>',
   shrink:'<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M15 5v14M18 9h1M18 12h1"/>',
   full:'<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/>',

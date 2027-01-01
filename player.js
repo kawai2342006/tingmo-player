@@ -22,7 +22,7 @@ function youtubeApi() {
   return scriptPromise
 }
 const errors={
-  2:'影片編號無效，請重新貼上 YouTube 網址。',
+  2:'影片編號無效，請選擇其他版本。',
   5:'YouTube 未能在此瀏覽器播放，請試用另一個瀏覽器。',
   100:'這段影片已移除或設為私人影片。',
   101:'YouTube 在目前網址不允許嵌入這段影片。',
@@ -47,16 +47,18 @@ export class Player {
   }
   get demo(){return this.id===demoId}
   get time(){
+    if(this.switching)return this.initial??0
     if(!this.demo&&this.ready&&this.initial>0&&this.yt?.getPlayerState?.()===-1&&!(this.yt.getCurrentTime?.()>0))return this.initial
     const t=this.demo?this.audio.currentTime:this.ready?this.yt?.getCurrentTime?.():this.initial
     if(!this.demo&&this.ready&&Number.isFinite(t)&&(t>0||this.playing))this.lastPosition=t
     return Math.max(0,Number.isFinite(t)?t:0)
   }
   get duration(){
+    if(this.switching)return 0
     const t=this.demo?this.audio.duration:this.ready?this.yt?.getDuration?.():0
     return Number.isFinite(t)?t:this.demo?52:0
   }
-  get playing(){return this.demo?!this.audio.paused:!!(this.ready && this.yt?.getPlayerState?.()===1)}
+  get playing(){return this.demo?!this.audio.paused:!!(this.ready&&!this.switching&&this.yt?.getPlayerState?.()===1)}
   get rate(){return this.demo?this.audio.playbackRate:this.ready?this.yt.getPlaybackRate?.()||1:1}
   get rates(){return this.demo?[.5,.75,1,1.25,1.5,1.75,2]:this.ready?this.yt.getAvailablePlaybackRates?.()||[1]:[1]}
   setRate(n){
@@ -69,33 +71,49 @@ export class Player {
   get resume(){
     return this.time||this.lastPosition||0
   }
-  async load(id,start=0){
-    const version=++this.serial
+  async load(id,start=0,{autoplay=false,poster=false}={}){
+    // Retain the activated iframe for song changes. Recreating it between
+    // songs can lose permission to play with sound.
+    const reuse=autoplay&&this.ready&&!this.errorCode&&this.yt?.loadVideoById&&id!==demoId
+    if(!reuse)this.serial++
+    const version=this.serial
     clearTimeout(this.slow)
     clearTimeout(this.monitor)
     this.id=id
+    this.poster=poster
+    this.started=false
     this.ready=false
     this.initial=start
     this.lastPosition=start
     this.errorCode=null
     this.events.recovery?.(null)
+    $('poster').hidden=!poster
+    $('playNotice').hidden=true
+    $('original').href='https://www.youtube.com/watch?v='+id
+    if(reuse){
+      this.ready=true
+      this.switching=true
+      this.yt.loadVideoById({videoId:id,startSeconds:start})
+      this.watchPlayback()
+      return
+    }
+    this.switching=false
     this.audio.pause()
     this.audio.playbackRate=1
     this.yt?.destroy?.()
     this.yt=null
     $('youtubeMount').replaceChildren()
-    $('youtubeMount').hidden=this.demo
+    $('youtubeMount').hidden=this.demo||poster
     $('cover').hidden=!this.demo
-    $('loading').hidden=this.demo
-    $('playNotice').hidden=true
-    $('screen').classList.toggle('youtubeMode',!this.demo)
+    $('loading').hidden=this.demo||poster
+    $('screen').classList.toggle('youtubeMode',!this.demo&&!poster)
+    if(poster)return
     if(this.demo){
       if(this.audio.readyState>0){this.audio.currentTime=start;this.initial=null}
       this.ready=true
       this.events.tick()
       return
     }
-    $('original').href='https://www.youtube.com/watch?v='+id
     const fail=(message,code=null)=>{
       if(version!==this.serial)return
       $('loading').hidden=true
@@ -129,7 +147,12 @@ export class Player {
       const ytApi=await youtubeApi()
       if(this.serial!==version)return
       this.slow=setTimeout(()=>fail('播放器連線逾時。請重試，或在瀏覽器中直接開啟本頁。'),15000)
-      const current=fn=>event=>{if(version===this.serial)fn(event)}
+      const current=fn=>event=>{
+        if(version!==this.serial)return
+        const actual=event.target?.getVideoData?.()?.video_id
+        if(actual&&actual!==this.id)return
+        fn(event)
+      }
       this.yt=new ytApi.Player(frame,{host,events:{
         onReady:current(e=>{
           this.yt=e.target
@@ -137,27 +160,33 @@ export class Player {
           clearTimeout(this.slow)
           if(this.errorCode==null)$('playNotice').hidden=true
           $('loading').hidden=true
-          this.events.title(e.target.getIframe()?.title)
           this.events.tick()
+          if(autoplay&&this.errorCode==null)this.play()
         }),
         onError:current(e=>{
           clearTimeout(this.slow)
           clearTimeout(this.monitor)
+          this.switching=false
+          this.started=false
           const code=Number(e.data)
           fail((errors[code]||'YouTube 未能播放這段影片。')+'（'+code+'）',code)
         }),
         onStateChange:current(e=>{
           if(e.data===1||e.data===2||e.data===0)this.initial=null
           if(e.data===1){
+            this.started=true
+            this.switching=false
             this.events.test?.("ok")
             clearTimeout(this.monitor)
             this.errorCode=null
             this.events.recovery?.(null)
             $('playNotice').hidden=true
-            this.events.title(e.target.getIframe()?.title)
           }
           this.events.tick()
-          if(e.data===0)this.events.ended()
+          if(e.data===0&&this.started){
+            this.started=false
+            this.events.ended()
+          }
         }),
         onAutoplayBlocked:current(()=>{if(this.errorCode==null)fail('請直接按影片中央的播放鍵，讓瀏覽器開始播放。')}),
         onPlaybackRateChange:current(()=>this.events.tick())
@@ -165,9 +194,13 @@ export class Player {
     }catch(e){fail(e.message||'未能載入 YouTube，請重試。')}
   }
   play(){
+    if(this.poster)return this.load(this.id,this.initial,{autoplay:true})
     if(!this.ready)return this.events.alert('請先按 YouTube 影片中央的播放鍵。')
     if(this.demo){this.audio.play().catch(()=>this.events.alert('未能播放示範音樂，請重新載入。'));return}
     this.yt.playVideo()
+    this.watchPlayback()
+  }
+  watchPlayback(){
     clearTimeout(this.monitor)
     this.monitor=setTimeout(()=>{
       if(!this.playing && this.yt?.getPlayerState?.()!==2 && $('playNotice').hidden){
@@ -182,6 +215,10 @@ export class Player {
     else if(this.ready)this.yt.pauseVideo()
   }
   seek(seconds){
+    if(this.poster){
+      this.load(this.id,Math.max(0,seconds),{autoplay:true})
+      return true
+    }
     if(!this.ready){this.events.alert('播放器還未連接，請稍後再試。');return false}
     const t=clamp(seconds,0,this.duration||Infinity)
     if(this.demo)this.audio.currentTime=t
